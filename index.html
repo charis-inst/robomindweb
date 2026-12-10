@@ -1,0 +1,3858 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoboMind Web — Kurikulum Pemrograman Robot (4 Chapter, 18 Level)</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASE RESET (100% OFFLINE / ZERO EXTERNAL LIBRARIES)
+       ========================================================================== */
+    :root {
+      --bg-app: #070b14;
+      --bg-panel: #0f172a;
+      --bg-panel-alt: #131c31;
+      --bg-elevated: #1e293b;
+      --bg-input: #090e1a;
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent-sky: #38bdf8;
+      --accent-sky-dark: #0284c7;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-purple: #c084fc;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', Consolas, 'Courier New', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-input); }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* ==========================================================================
+       2. TOP HEADER & CURRICULUM NAVIGATION BAR
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .topbar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #4f46e5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-id {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-sky);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .chapter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .chapter-tab {
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .chapter-tab:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .chapter-tab.active {
+      background: var(--accent-sky-dark);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4);
+    }
+
+    .chapter-tab.sandbox-tab.active {
+      background: #7c3aed;
+      box-shadow: 0 2px 8px rgba(124, 58, 237, 0.4);
+    }
+
+    .chap-progress-pill {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 99px;
+      background: rgba(0, 0, 0, 0.28);
+      font-family: var(--font-mono);
+    }
+
+    .level-bar {
+      background: var(--bg-panel-alt);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .level-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .level-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .level-pill:hover {
+      border-color: var(--accent-sky);
+      color: var(--text-main);
+    }
+
+    .level-pill.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent-sky);
+      color: #ffffff;
+    }
+
+    .level-pill.completed {
+      border-color: rgba(16, 185, 129, 0.5);
+    }
+
+    .stars-mini {
+      color: var(--accent-amber);
+      font-size: 11px;
+      letter-spacing: -1px;
+    }
+
+    .stars-mini .empty { color: #334155; }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .total-stars-badge {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover { background: #293548; }
+    .icon-btn:active { transform: scale(0.97); }
+
+    /* ==========================================================================
+       3. RESPONSIVE 2-COLUMN WORKSPACE (LEFT: ARENA & MISI | RIGHT: EDITOR)
+       ========================================================================== */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      overflow: hidden;
+    }
+
+    @media (max-width: 960px) {
+      html, body { overflow: auto; }
+      .app-shell { height: auto; min-height: 100vh; }
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto;
+        overflow: visible;
+      }
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-right: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+    }
+
+    .pane:last-child { border-right: none; }
+
+    /* ==========================================================================
+       4. LEFT PANE: CANVAS ARENA (TOP) & MISSION BRIEFING (BOTTOM)
+       ========================================================================== */
+    .arena-section {
+      position: relative;
+      flex: 1;
+      min-height: 320px;
+      background: #070b14;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .arena-top-overlay {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 10;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .arena-pill-group {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong);
+      padding: 6px 10px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .btn-randomize {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #ffffff;
+      border: none;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-randomize:hover { filter: brightness(1.08); }
+
+    .sandbox-tool {
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sandbox-tool.active {
+      background: var(--accent-sky-dark);
+      border-color: var(--accent-sky);
+      color: #ffffff;
+    }
+
+    .arena-bottom-overlay {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .coord-readout {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-strong);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .cam-controls {
+      pointer-events: auto;
+      display: flex;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-strong);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .cam-btn {
+      background: var(--bg-elevated);
+      border: none;
+      color: var(--text-main);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cam-btn:hover { background: #334155; }
+
+    #canvasWrap {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #canvasWrap:active { cursor: grabbing; }
+    #arenaCanvas { display: block; width: 100%; height: 100%; }
+
+    /* Bottom Mission & Checklist Drawer under Canvas */
+    .mission-drawer {
+      height: 235px;
+      overflow-y: auto;
+      padding: 12px 14px;
+      background: var(--bg-panel);
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 1240px) {
+      .mission-drawer {
+        grid-template-columns: 1fr;
+        height: 250px;
+      }
+    }
+
+    .card {
+      background: var(--bg-panel-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .mission-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-sky);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mission-heading {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .mission-story {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-top: 5px;
+      line-height: 1.5;
+    }
+
+    .mission-story code, .hint-body code {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .checklist-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .checklist-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 12px;
+      color: #cbd5e1;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .checklist-item.done {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #a7f3d0;
+    }
+
+    .check-circle {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .checklist-item.done .check-circle {
+      background: var(--accent-emerald);
+      border-color: var(--accent-emerald);
+      color: #064e3b;
+    }
+
+    .hint-toggle {
+      margin-top: 8px;
+      width: 100%;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fcd34d;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hint-toggle:hover { background: rgba(245, 158, 11, 0.18); }
+
+    .hint-body {
+      margin-top: 6px;
+      padding: 8px 10px;
+      background: var(--bg-input);
+      border-left: 3px solid var(--accent-amber);
+      border-radius: 6px;
+      font-size: 12px;
+      color: #e2e8f0;
+      display: none;
+    }
+
+    .hint-body.open { display: block; }
+
+    /* ==========================================================================
+       5. RIGHT PANE: CODE EDITOR, COMMAND PALETTE, CONTROLS & CONSOLE
+       ========================================================================== */
+    .editor-toolbar {
+      background: var(--bg-panel-alt);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 8px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .sim-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sim {
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: none;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #ffffff;
+      transition: all 0.15s ease;
+    }
+
+    .btn-sim:disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .btn-sim:active { transform: scale(0.96); }
+    .btn-run { background: #059669; }
+    .btn-run:hover { background: #10b981; }
+    .btn-step { background: #0284c7; }
+    .btn-step:hover { background: #0ea5e9; }
+    .btn-pause { background: #d97706; }
+    .btn-pause:hover { background: #f59e0b; }
+    .btn-reset { background: #334155; border: 1px solid #475569; }
+    .btn-reset:hover { background: #475569; }
+
+    .speed-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .speed-control input[type="range"] {
+      width: 60px;
+      accent-color: var(--accent-sky);
+      cursor: pointer;
+    }
+
+    .speed-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent-sky);
+      min-width: 28px;
+      text-align: right;
+    }
+
+    /* Command Palette Bar */
+    .palette-bar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .palette-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .palette-cats {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .pal-cat-btn {
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pal-cat-btn.active {
+      background: var(--accent-sky-dark);
+      border-color: var(--accent-sky);
+      color: #ffffff;
+    }
+
+    .palette-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .cmd-chip {
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: #7dd3fc;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .cmd-chip:hover {
+      background: #2b3b55;
+      border-color: var(--accent-sky);
+      transform: translateY(-1px);
+    }
+
+    .cmd-chip.cat-suar { color: #fcd34d; }
+    .cmd-chip.cat-cat { color: #f472b6; }
+    .cmd-chip.cat-logika { color: #c084fc; }
+    .cmd-chip.cat-sensor { color: #34d399; }
+
+    /* Editor Sub-bar & Line Budget */
+    .file-tab-bar {
+      background: var(--bg-input);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 5px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .file-name {
+      font-family: var(--font-mono);
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-sky);
+    }
+
+    .line-budget-badge {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-panel-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-emerald);
+      font-weight: 700;
+    }
+
+    .line-budget-badge.over-optimal { color: var(--accent-amber); }
+    .line-budget-badge.over-max { color: var(--accent-rose); border-color: rgba(244, 63, 94, 0.5); }
+
+    .editor-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .mini-link-btn {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-link-btn:hover {
+      color: #ffffff;
+      border-color: var(--accent-sky);
+    }
+
+    .mini-link-btn.btn-solution {
+      border-color: rgba(192, 132, 252, 0.45);
+      color: #d8b4fe;
+    }
+
+    .mini-link-btn.btn-solution:hover {
+      background: rgba(192, 132, 252, 0.15);
+      border-color: #c084fc;
+    }
+
+    /* Layered Syntax-Highlighted Code Editor */
+    .code-area-container {
+      flex: 1;
+      min-height: 220px;
+      display: flex;
+      background: var(--bg-input);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .line-gutter {
+      width: 42px;
+      background: #0b1120;
+      border-right: 1px solid var(--border-subtle);
+      padding: 12px 6px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 22px;
+      color: var(--text-dim);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .editor-stack {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 22px;
+      tab-size: 2;
+    }
+
+    .editor-highlight-layer,
+    .editor-textarea {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      padding: 12px 14px;
+      border: 0;
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+      white-space: pre;
+      overflow: auto;
+      tab-size: 2;
+    }
+
+    .editor-highlight-layer {
+      pointer-events: none;
+      color: #e2e8f0;
+      z-index: 1;
+    }
+
+    .editor-textarea {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      color: transparent;
+      caret-color: var(--accent-sky);
+      resize: none;
+      outline: none;
+      z-index: 2;
+    }
+
+    .editor-textarea::selection { background: rgba(56, 189, 248, 0.28); }
+
+    .active-line-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 22px;
+      background: rgba(250, 204, 21, 0.18);
+      border-left: 3px solid #facc15;
+      pointer-events: none;
+      z-index: 0;
+      display: none;
+    }
+
+    .tok-kw { color: #c084fc; font-weight: 700; }
+    .tok-act { color: #38bdf8; font-weight: 600; }
+    .tok-sen { color: #34d399; }
+    .tok-num { color: #fbbf24; }
+    .tok-com { color: #64748b; font-style: italic; }
+
+    /* Telemetry & Console Log */
+    .console-section {
+      height: 145px;
+      border-top: 1px solid var(--border-subtle);
+      background: #060911;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .telemetry-strip {
+      background: var(--bg-panel-alt);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .telemetry-strip strong { color: var(--accent-sky); }
+
+    .console-logs {
+      flex: 1;
+      padding: 8px 10px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .log-entry { display: flex; gap: 6px; align-items: flex-start; }
+    .log-time { color: #475569; flex-shrink: 0; }
+    .log-info { color: #7dd3fc; }
+    .log-success { color: #34d399; font-weight: 700; }
+    .log-warn { color: #fcd34d; }
+    .log-error { color: #fb7185; font-weight: 700; }
+    .log-muted { color: #64748b; }
+
+    /* ==========================================================================
+       6. MODALS (VICTORY MODAL & CUSTOM CONFIRMATION MODAL)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+      animation: popIn 0.2s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.93) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .victory-stars {
+      font-size: 38px;
+      letter-spacing: 6px;
+      margin: 6px 0 10px;
+      color: var(--accent-amber);
+      text-shadow: 0 0 18px rgba(245, 158, 11, 0.5);
+    }
+
+    .victory-stars .dim { color: #334155; text-shadow: none; }
+
+    .modal-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .modal-metrics {
+      margin: 14px 0;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .metric-box span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .metric-box strong {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--accent-sky);
+    }
+
+    .concept-recap {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #a7f3d0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .btn-modal-sec {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-modal-pri {
+      padding: 9px 18px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== 1. TOP CURRICULUM BAR ==================== -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="6" width="16" height="13" rx="3"/>
+            <circle cx="9" cy="12" r="1.5" fill="#fff"/>
+            <circle cx="15" cy="12" r="1.5" fill="#fff"/>
+            <path d="M12 2v4M9 16h6"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">RoboMind Web <span class="badge-id">KURIKULUM ID</span></div>
+          <div class="brand-sub">Belajar Logika & Algoritma Robotika (4 Chapter • 18 Level)</div>
+        </div>
+      </div>
+
+      <!-- Chapter Selector Tabs -->
+      <nav class="chapter-tabs" id="chapterTabs" aria-label="Pilih Chapter Kurikulum"></nav>
+
+      <div class="topbar-right">
+        <div class="total-stars-badge" title="Total Bintang Terkumpul">
+          <span>★</span>
+          <span id="totalStarsLabel">0 / 54</span>
+        </div>
+        <button type="button" id="btnToggleSound" class="icon-btn" title="Aktifkan/Matikan Efek Suara">🔊 Suara</button>
+        <button type="button" id="btnResetProgress" class="icon-btn" title="Reset Semua Progres Belajar">↺ Reset Progres</button>
+      </div>
+    </header>
+
+    <!-- ==================== 2. LEVEL SELECTOR STRIP ==================== -->
+    <div class="level-bar">
+      <div class="level-pills" id="levelPills"></div>
+      <div style="font-size: 11.5px; color: var(--text-muted);" id="chapterSubtitle"></div>
+    </div>
+
+    <!-- ==================== 3. MAIN 2-COLUMN WORKSPACE ==================== -->
+    <main class="workspace">
+      <!-- PANEL KIRI: CANVAS ARENA 2D & PANEL MISI / SYARAT KEMENANGAN -->
+      <section class="pane">
+        <div class="arena-section">
+          <div class="arena-top-overlay">
+            <!-- Dynamic Randomize Banner (Shown on Level 4.3 & 4.4) -->
+            <div class="arena-pill-group hidden" id="dynamicBanner">
+              <span style="font-size: 12px; color: #fde68a; font-weight: 600;">🎲 Peta Dinamis:</span>
+              <button type="button" id="btnRandomizeMap" class="btn-randomize">Acak Peta</button>
+            </div>
+
+            <!-- Sandbox Map Editor Tools -->
+            <div class="arena-pill-group hidden" id="sandboxToolbar">
+              <span style="font-size: 11px; font-weight: 800; color: #c084fc; text-transform: uppercase;">Alat Peta:</span>
+              <button type="button" class="sandbox-tool active" data-tool="wall">🧱 Tembok (#)</button>
+              <button type="button" class="sandbox-tool" data-tool="beacon">🟡 Suar (@)</button>
+              <button type="button" class="sandbox-tool" data-tool="drop">🟩 Zona Drop (D)</button>
+              <button type="button" class="sandbox-tool" data-tool="paintWhite">⬜ Target Putih (W)</button>
+              <button type="button" class="sandbox-tool" data-tool="paintBlack">⬛ Target Hitam (K)</button>
+              <button type="button" class="sandbox-tool" data-tool="finish">🚩 Bendera (B)</button>
+              <button type="button" class="sandbox-tool" data-tool="robot">🤖 Robot (A)</button>
+              <button type="button" class="sandbox-tool" data-tool="erase">✕ Hapus</button>
+              <button type="button" id="btnSandboxClear" class="sandbox-tool" style="border-color: #f43f5e; color: #fda4af;">Kosongkan</button>
+            </div>
+          </div>
+
+          <div id="canvasWrap">
+            <canvas id="arenaCanvas"></canvas>
+          </div>
+
+          <div class="arena-bottom-overlay">
+            <div class="coord-readout">
+              Koordinat (baris, kolom): <strong id="hoverTileText" style="color: #f8fafc;">-</strong>
+            </div>
+            <div class="cam-controls">
+              <button type="button" id="btnZoomIn" class="cam-btn" title="Perbesar">+</button>
+              <button type="button" id="btnZoomOut" class="cam-btn" title="Perkecil">−</button>
+              <button type="button" id="btnFitCam" class="cam-btn" title="Pusatkan Peta">Pusatkan</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel Misi & Syarat Kemenangan -->
+        <div class="mission-drawer">
+          <div class="card">
+            <div class="mission-eyebrow">
+              <span id="eyebrowChapter">CHAPTER 1 • LEVEL 1-1</span>
+              <span id="levelStatusBadge" style="color: var(--text-dim);">Belum Selesai</span>
+            </div>
+            <h1 class="mission-heading" id="missionTitle">Judul Level</h1>
+            <p class="mission-story" id="missionDesc">Deskripsi misi...</p>
+
+            <div id="hintContainer">
+              <button type="button" class="hint-toggle" id="btnToggleHint">
+                <span>💡 Petunjuk Algoritma (Hint)</span>
+                <span id="hintArrow">▼</span>
+              </button>
+              <div class="hint-body" id="hintBody"></div>
+            </div>
+          </div>
+
+          <div class="card" id="checklistCard">
+            <div class="checklist-title">Syarat Kemenangan (Real-Time)</div>
+            <ul class="checklist-list" id="winChecklist"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL KANAN: EDITOR KODE, PALET PERINTAH, KONTROL SIMULASI & KONSOL -->
+      <section class="pane">
+        <div class="editor-toolbar">
+          <div class="sim-controls">
+            <button type="button" id="btnRun" class="btn-sim btn-run" title="Jalankan Skrip (Ctrl+Enter)">▶ Jalankan</button>
+            <button type="button" id="btnStep" class="btn-sim btn-step" title="Eksekusi 1 Langkah">⏭ Langkah</button>
+            <button type="button" id="btnPause" class="btn-sim btn-pause" disabled title="Jeda Eksekusi">⏸ Jeda</button>
+            <button type="button" id="btnReset" class="btn-sim btn-reset" title="Reset Arena ke Posisi Awal">↺ Reset</button>
+          </div>
+
+          <div class="speed-control" title="Kecepatan Simulasi">
+            <span>Kecepatan:</span>
+            <input type="range" id="speedRange" min="1" max="5" value="3" />
+            <span class="speed-val" id="speedVal">1.5x</span>
+          </div>
+        </div>
+
+        <!-- Palet Perintah Cepat -->
+        <div class="palette-bar">
+          <div class="palette-header">
+            <span style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Sisip Perintah:</span>
+            <div class="palette-cats" id="paletteCats">
+              <button type="button" class="pal-cat-btn active" data-cat="navigasi">Navigasi</button>
+              <button type="button" class="pal-cat-btn" data-cat="suar">Suar</button>
+              <button type="button" class="pal-cat-btn" data-cat="cat">Kuas Cat</button>
+              <button type="button" class="pal-cat-btn" data-cat="logika">Perulangan & Sensor</button>
+            </div>
+          </div>
+          <div class="palette-grid" id="paletteGrid"></div>
+        </div>
+
+        <!-- File Tab, Penghitung Baris & Tombol Solusi -->
+        <div class="file-tab-bar">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <div class="file-name">
+              <span class="dot-indicator"></span>
+              <span id="scriptFileName">level_1_1.robo</span>
+            </div>
+            <div class="line-budget-badge" id="lineBudgetBadge">0 baris</div>
+          </div>
+
+          <div class="editor-actions">
+            <button type="button" id="btnShowSolution" class="mini-link-btn btn-solution" title="Tampilkan Contoh Solusi">✨ Contoh Solusi</button>
+            <button type="button" id="btnResetCode" class="mini-link-btn" title="Kembalikan Kode Awal">Reset Kode</button>
+            <button type="button" id="btnClearCode" class="mini-link-btn" title="Kosongkan Editor">Hapus</button>
+          </div>
+        </div>
+
+        <!-- Editor Kode dengan Line Number & Active Execution Highlight -->
+        <div class="code-area-container">
+          <div class="line-gutter" id="lineGutter">1</div>
+          <div class="editor-stack">
+            <div class="active-line-bar" id="activeLineBar"></div>
+            <pre class="editor-highlight-layer" id="highlightLayer" aria-hidden="true"></pre>
+            <textarea id="codeInput" class="editor-textarea" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="# Tulis perintah robot di sini..."></textarea>
+          </div>
+        </div>
+
+        <!-- Telemetri & Log Konsol -->
+        <div class="console-section">
+          <div class="telemetry-strip">
+            <span>Pos (baris,kolom): <strong id="telPos">(0,0)</strong></span>
+            <span>Arah: <strong id="telDir">Timur</strong></span>
+            <span>Langkah: <strong id="telSteps">0</strong></span>
+            <span>Kuas: <strong id="telBrush">Mati</strong></span>
+            <span>Suar: <strong id="telBeacon">0</strong></span>
+          </div>
+          <div class="console-logs" id="consoleLogs"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== VICTORY MODAL ==================== -->
+  <div class="modal-backdrop" id="victoryModal">
+    <div class="modal-card">
+      <div style="font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--accent-emerald); text-transform: uppercase;">
+        MISI SELESAI!
+      </div>
+      <div class="victory-stars" id="modalStars">★★★</div>
+      <h2 class="modal-title" id="modalLevelTitle">Level 1-1 Selesai</h2>
+
+      <div class="modal-metrics">
+        <div class="metric-box">
+          <span>Jumlah Baris Kode</span>
+          <strong id="modalLineCount">1 baris</strong>
+        </div>
+        <div class="metric-box">
+          <span>Total Langkah Robot</span>
+          <strong id="modalStepCount">4 langkah</strong>
+        </div>
+      </div>
+
+      <div class="concept-recap" id="modalConceptRecap">
+        <strong>Konsep Dipelajari:</strong> Menggunakan perintah dasar untuk menggerakkan robot.
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btnModalReplay" class="btn-modal-sec">Mainkan Ulang</button>
+        <button type="button" id="btnModalNext" class="btn-modal-pri">Level Berikutnya →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRMATION MODAL (NO NATIVE CONFIRM) ==================== -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-card" style="max-width: 400px;">
+      <div style="font-size: 28px; margin-bottom: 6px;">💡</div>
+      <h2 class="modal-title" id="confirmTitle">Tampilkan Contoh Solusi?</h2>
+      <p class="modal-desc" id="confirmDesc">
+        Apakah kamu yakin ingin melihat contoh solusi? Cobalah merancang algoritmamu sendiri terlebih dahulu agar lebih mahir!
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="btnConfirmCancel" class="btn-modal-sec">Coba Sendiri Dulu</button>
+        <button type="button" id="btnConfirmOk" class="btn-modal-pri" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9); box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);">Ya, Tampilkan Solusi</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. WEB AUDIO SYNTHESIZER (EFEK SUARA SINTETIS TANPA FILE EKSTERNAL)
+     * ============================================================================
+     */
+    class SoundEngine {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+      ensureCtx() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      tone(freq, type, dur, vol = 0.07, endFreq = null) {
+        if (!this.enabled) return;
+        this.ensureCtx();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      }
+      move() { this.tone(240, 'triangle', 0.06, 0.05, 300); }
+      turn() { this.tone(340, 'sine', 0.05, 0.04, 410); }
+      paint() { this.tone(540, 'sine', 0.07, 0.05, 640); }
+      pickup() { this.tone(440, 'triangle', 0.13, 0.08, 880); }
+      putdown() { this.tone(660, 'triangle', 0.13, 0.08, 330); }
+      radar() { this.tone(780, 'sine', 0.04, 0.025, 920); }
+      error() { this.tone(155, 'sawtooth', 0.25, 0.1, 90); }
+      win() {
+        if (!this.enabled) return;
+        setTimeout(() => this.tone(523.25, 'triangle', 0.13, 0.09), 0);
+        setTimeout(() => this.tone(659.25, 'triangle', 0.13, 0.09), 110);
+        setTimeout(() => this.tone(783.99, 'triangle', 0.24, 0.11), 220);
+      }
+    }
+    const sfx = new SoundEngine();
+
+    /**
+     * ============================================================================
+     * 2. DATA KURIKULUM TERVERIFIKASI (4 CHAPTER, 18 LEVEL, KOORDINAT map[row][col])
+     * Arah: 0 = Utara (row-1), 1 = Timur (col+1), 2 = Selatan (row+1), 3 = Barat (col-1)
+     * ============================================================================
+     */
+    const CHAPTERS = [
+      {
+        id: 1,
+        shortTitle: 'Ch 1: Navigasi',
+        subtitle: 'Gerakkan robot dari A menuju bendera B (singgahi Checkpoint C bila ada).'
+      },
+      {
+        id: 2,
+        shortTitle: 'Ch 2: Suar',
+        subtitle: 'Gunakan pickUp() untuk mengambil suar @ dan putDown() di Zona Drop D.'
+      },
+      {
+        id: 3,
+        shortTitle: 'Ch 3: Kuas Cat',
+        subtitle: 'Warnai seluruh petak target Putih (W) dan Hitam (K) secara presisi.'
+      },
+      {
+        id: 4,
+        shortTitle: 'Ch 4: Logika & Sensor',
+        subtitle: 'Selesaikan tantangan dinamis menggunakan repeat, if/else, dan sensor.'
+      }
+    ];
+
+    const LEVELS = [
+      // ==================== CHAPTER 1: NAVIGASI DASAR (5 LEVEL) ====================
+      {
+        id: '1-1',
+        chapter: 1,
+        title: 'Level 1-1: Langkah Pertama',
+        story: 'Gerakkan robot dari titik awal <code>A</code> lurus ke Timur menuju bendera <code>B</code> sejauh 4 petak menggunakan perintah <code>forward(4)</code>.',
+        hint: 'Ketik <code>forward(4)</code> lalu klik tombol <strong>Jalankan</strong>.',
+        conceptRecap: 'Perintah <code>forward(n)</code> memindahkan robot maju sejauh <em>n</em> petak searah hadapnya.',
+        optimalLines: 1,
+        maxLines: null,
+        startDir: 1, // Timur
+        map: [
+          '#######',
+          '#.....#',
+          '#A...B#',
+          '#.....#',
+          '#######'
+        ],
+        starterCode: `# Maju 4 petak ke Timur menuju B\nforward(4)\n`,
+        solutionCode: `forward(4)\n`,
+        objectives: [
+          {
+            label: 'Robot tiba di Bendera Tujuan (B)',
+            check: (w) => w.finish && w.robot.row === w.finish.row && w.robot.col === w.finish.col
+          }
+        ]
+      },
+      {
+        id: '1-2',
+        chapter: 1,
+        title: 'Level 1-2: Belokan Siku',
+        story: 'Jalur menuju bendera <code>B</code> membentuk huruf L. Maju 4 petak ke Timur, belok kanan dengan <code>right()</code>, lalu maju 4 petak ke Selatan.',
+        hint: 'Gunakan urutan: <code>forward(4)</code>, <code>right()</code>, lalu <code>forward(4)</code>.',
+        conceptRecap: 'Perintah <code>right()</code> memutar robot 90° searah jarum jam di tempat.',
+        optimalLines: 3,
+        maxLines: null,
+        startDir: 1, // Timur
+        map: [
+          '########',
+          '#A....##',
+          '#####.##',
+          '#####.##',
+          '#####.##',
+          '#####B##',
+          '########'
+        ],
+        starterCode: `# Ikuti koridor siku menuju bendera B\nforward(4)\n\n`,
+        solutionCode: `forward(4)\nright()\nforward(4)\n`,
+        objectives: [
+          {
+            label: 'Robot tiba di Bendera Tujuan (B)',
+            check: (w) => w.finish && w.robot.row === w.finish.row && w.robot.col === w.finish.col
+          }
+        ]
+      },
+      {
+        id: '1-3',
+        chapter: 1,
+        title: 'Level 1-3: Lorong Buntu & Mundur',
+        story: 'Masuki cabang lorong untuk menyentuh <strong>Checkpoint (C)</strong> di <code>(3, 3)</code>, lalu <strong>mundur</strong> keluar dengan <code>backward(2)</code> dan lanjutkan perjalanan menuju <code>B</code>!',
+        hint: 'Maju <code>forward(2)</code>, belok kanan <code>right()</code>, maju <code>forward(2)</code> menyentuh C, lalu <code>backward(2)</code>, <code>left()</code>, <code>forward(4)</code>, <code>right()</code>, <code>forward(2)</code>.',
+        conceptRecap: 'Perintah <code>backward(n)</code> menggerakkan robot mundur tanpa mengubah arah hadap.',
+        optimalLines: 8,
+        maxLines: null,
+        startDir: 1, // Timur
+        map: [
+          '#########',
+          '#A......#',
+          '###.###.#',
+          '###C###B#',
+          '#########'
+        ],
+        starterCode: `# 1. Singgahi Checkpoint C di (3,3)\n# 2. Mundur dengan backward(2) lalu menuju B\nforward(2)\nright()\nforward(2)\n`,
+        solutionCode: `forward(2)\nright()\nforward(2)\nbackward(2)\nleft()\nforward(4)\nright()\nforward(2)\n`,
+        objectives: [
+          {
+            label: 'Singgahi Checkpoint (C) terlebih dahulu',
+            check: (w) => w.allCheckpointsVisited()
+          },
+          {
+            label: 'Robot tiba di Bendera Tujuan (B)',
+            check: (w) => w.finish && w.robot.row === w.finish.row && w.robot.col === w.finish.col
+          }
+        ]
+      },
+      {
+        id: '1-4',
+        chapter: 1,
+        title: 'Level 1-4: Labirin Zig-Zag',
+        story: 'Navigasikan robot menyusuri lorong zig-zag, singgahi <strong>Checkpoint (C)</strong> di <code>(3, 6)</code>, lalu teruskan perjalanan hingga tiba di bendera <code>B</code> di <code>(7, 8)</code>.',
+        hint: 'Dari A (1,1) Timur: maju 3 ke (1,4), belok kanan maju 2 ke (3,4), belok kiri maju 2 ke C (3,6), belok kanan maju 2 ke (5,6), belok kanan maju 3 ke (5,3), belok kiri maju 2 ke (7,3), belok kiri maju 5 ke B (7,8).',
+        conceptRecap: 'Mengombinasikan orientasi belok kiri <code>left()</code> dan kanan <code>right()</code> di jalur berliku.',
+        optimalLines: 13,
+        maxLines: null,
+        startDir: 1, // Timur
+        map: [
+          '##########',
+          '#A...#####',
+          '####.#####',
+          '####..C###',
+          '######.###',
+          '###....###',
+          '###.######',
+          '###.....B#',
+          '##########'
+        ],
+        starterCode: `# Susuri labirin zig-zag, singgahi C, dan capai B\nforward(3)\nright()\nforward(2)\n`,
+        solutionCode: `forward(3)\nright()\nforward(2)\nleft()\nforward(2)\nright()\nforward(2)\nright()\nforward(3)\nleft()\nforward(2)\nleft()\nforward(5)\n`,
+        objectives: [
+          {
+            label: 'Singgahi Checkpoint (C) di (3, 6)',
+            check: (w) => w.allCheckpointsVisited()
+          },
+          {
+            label: 'Robot tiba di Bendera Tujuan (B) di (7, 8)',
+            check: (w) => w.finish && w.robot.row === w.finish.row && w.robot.col === w.finish.col
+          }
+        ]
+      },
+      {
+        id: '1-5',
+        chapter: 1,
+        title: 'Level 1-5: Ujian Navigator',
+        story: 'Ujian akhir Chapter 1! Robot mulai di <code>(1, 4)</code> menghadap <strong>Barat</strong>. Kunjungi <strong>kedua Checkpoint (C)</strong> di <code>(1, 1)</code> dan <code>(4, 7)</code>, lalu parkir di bendera <code>B</code> <code>(6, 1)</code>.',
+        hint: 'Maju 3 ke C1 (1,1), mundur 2 ke (1,3), belok kiri (Selatan) maju 3 ke (4,3), belok kiri (Timur) maju 4 ke C2 (4,7), mundur 1 ke (4,6), belok kanan (Selatan) maju 2 ke (6,6), belok kanan (Barat) maju 5 ke B (6,1).',
+        conceptRecap: 'Perencanaan rute multi-titik menggunakan navigasi maju, mundur, dan rotasi presisi.',
+        optimalLines: 13,
+        maxLines: null,
+        startDir: 3, // Barat
+        map: [
+          '##########',
+          '#C..A....#',
+          '###.####.#',
+          '###.####.#',
+          '###....C.#',
+          '######.###',
+          '#B.....###',
+          '##########'
+        ],
+        starterCode: `# Robot menghadap Barat di (1, 4)\n# Kunjungi kedua Checkpoint C lalu menuju B\nforward(3)\nbackward(2)\n`,
+        solutionCode: `forward(3)\nbackward(2)\nleft()\nforward(3)\nleft()\nforward(4)\nbackward(1)\nright()\nforward(2)\nright()\nforward(5)\n`,
+        objectives: [
+          {
+            label: 'Kunjungi kedua Checkpoint (C) di (1,1) dan (4,7)',
+            check: (w) => w.allCheckpointsVisited()
+          },
+          {
+            label: 'Robot tiba di Bendera Tujuan (B) di (6, 1)',
+            check: (w) => w.finish && w.robot.row === w.finish.row && w.robot.col === w.finish.col
+          }
+        ]
+      },
+
+      // ==================== CHAPTER 2: PENJEPIT & SUAR (4 LEVEL) ====================
+      {
+        id: '2-1',
+        chapter: 2,
+        title: 'Level 2-1: Ambil & Antar Suar',
+        story: '<code>pickUp()</code> mengambil suar <code>@</code> yang berada tepat <strong>1 petak di depan</strong> robot, dan <code>putDown()</code> menaruhnya 1 petak di depan robot. Ambil suar <code>@</code> dan letakkan di Zona Drop <code>D</code>!',
+        hint: 'Maju <code>forward(2)</code> agar berhenti tepat 1 petak di depan suar, panggil <code>pickUp()</code>, maju <code>forward(2)</code>, belok kanan <code>right()</code> menghadap D, lalu <code>putDown()</code>.',
+        conceptRecap: 'Penjepit robot bekerja pada petak tepat 1 langkah di depan arah hadap robot.',
+        optimalLines: 5,
+        maxLines: null,
+        startDir: 1, // Timur
+        map: [
+          '#########',
+          '#.......#',
+          '#A..@...#',
+          '#.....D.#',
+          '#########'
+        ],
+        starterCode: `# Ambil suar @ dan letakkan di Zona Drop D\nforward(2)\npickUp()\n`,
+        solutionCode: `forward(2)\npickUp()\nforward(2)\nright()\nputDown()\n`,
+        objectives: [
+          {
+            label: 'Suar terpasang di Zona Drop D (3, 6)',
+            check: (w) => w.allDropZonesFilled()
+          }
+        ]
+      },
+      {
+        id: '2-2',
+        chapter: 2,
+        title: 'Level 2-2: Gudang Dua Suar',
+        story: 'Terdapat 2 suar <code>@</code> di sisi utara dan selatan gudang. Pindahkan keduanya ke masing-masing Zona Drop <code>D</code>! Ingat, robot hanya bisa membawa 1 suar dalam satu waktu.',
+        hint: 'Ambil suar atas (1,3) dari posisi (2,3) menghadap Utara, lalu antar ke D atas (3,6). Setelah itu ambil suar bawah (5,3) dan antar ke D bawah (5,6).',
+        conceptRecap: 'Mengelola pengiriman berulang untuk beberapa objek dengan kapasitas penjepit tunggal.',
+        optimalLines: 14,
+        maxLines: null,
+        startDir: 1, // Timur
+        map: [
+          '#########',
+          '#..@....#',
+          '#.......#',
+          '#A....D.#',
+          '#.......#',
+          '#..@..D.#',
+          '#########'
+        ],
+        starterCode: `# Pindahkan kedua suar @ ke masing-masing Zona Drop D\nforward(2)\nleft()\npickUp()\n`,
+        solutionCode: `forward(2)\nleft()\npickUp()\nright()\nforward(3)\nright()\nputDown()\nbackward(3)\nright()\nforward(1)\npickUp()\nleft()\nforward(2)\nputDown()\n`,
+        objectives: [
+          {
+            label: 'Zona Drop D atas (3, 6) terisi Suar',
+            check: (w) => w.hasBeaconAt(3, 6)
+          },
+          {
+            label: 'Zona Drop D bawah (5, 6) terisi Suar',
+            check: (w) => w.hasBeaconAt(5, 6)
+          }
+        ]
+      },
+      {
+        id: '2-3',
+        chapter: 2,
+        title: 'Level 2-3: Pemindah Penghalang',
+        story: 'Suar <code>@</code> di <code>(2, 4)</code> menghalangi pintu masuk lorong selatan! Ambil suar tersebut, bawa masuk melewati celah pintu menuju Zona Drop <code>D</code> di <code>(4, 3)</code>, lalu parkir di bendera <code>B</code> <code>(4, 6)</code>.',
+        hint: 'Maju 2 petak menghadap suar di (2,4), ambil dengan <code>pickUp()</code>, maju 1 petak ke (2,4), belok kanan (Selatan) maju 2 petak ke (4,4), belok kanan (Barat) hadap D (4,3), taruh suar, lalu berbalik menuju B (4,6).',
+        conceptRecap: 'Memindahkan rintangan suar untuk membuka jalur akses menuju tujuan berikutnya.',
+        optimalLines: 9,
+        maxLines: null,
+        startDir: 1, // Timur
+        map: [
+          '#########',
+          '#.......#',
+          '#A..@...#',
+          '####.####',
+          '#..D..B.#',
+          '#########'
+        ],
+        starterCode: `# Singkirkan suar @ ke D, lalu lanjutkan ke bendera B\nforward(2)\npickUp()\n`,
+        solutionCode: `forward(2)\npickUp()\nforward(1)\nright()\nforward(2)\nright()\nputDown()\nbackward(2)\n`,
+        objectives: [
+          {
+            label: 'Suar diletakkan di Zona Drop D (4, 3)',
+            check: (w) => w.allDropZonesFilled()
+          },
+          {
+            label: 'Robot tiba di Bendera B (4, 6)',
+            check: (w) => w.finish && w.robot.row === w.finish.row && w.robot.col === w.finish.col
+          }
+        ]
+      },
+      {
+        id: '2-4',
+        chapter: 2,
+        title: 'Level 2-4: Kurir Lintas Lorong',
+        story: 'Ujian akhir Chapter 2! Ambil suar pertama di lorong atas <code>(1, 5)</code> dan antarkan ke Zona Drop <code>D</code> tengah <code>(3, 1)</code>, lalu turun ke lorong bawah untuk mengambil suar <code>(5, 6)</code> dan meletakkannya di <code>D</code> <code>(5, 7)</code>.',
+        hint: 'Ambil suar di (1,5) dari posisi (1,4), masuk ke lorong tengah (3,5) -> (3,2) menghadap D di (3,1). Setelah menaruh suar, turun lewat (4,1) ke lorong bawah!',
+        conceptRecap: 'Navigasi pengiriman logistik multi-lorong menggunakan <code>pickUp()</code> dan <code>putDown()</code>.',
+        optimalLines: 15,
+        maxLines: null,
+        startDir: 1, // Timur
+        map: [
+          '#########',
+          '#A...@..#',
+          '#####.###',
+          '#D....###',
+          '#.#######',
+          '#.....@D#',
+          '#########'
+        ],
+        starterCode: `# Antar kedua suar ke masing-masing Zona Drop D\nforward(3)\npickUp()\n`,
+        solutionCode: `forward(3)\npickUp()\nforward(1)\nright()\nforward(2)\nright()\nforward(3)\nputDown()\nleft()\nforward(2)\nleft()\nforward(4)\npickUp()\nputDown()\n`,
+        objectives: [
+          {
+            label: 'Zona Drop D tengah (3, 1) terisi Suar',
+            check: (w) => w.hasBeaconAt(3, 1)
+          },
+          {
+            label: 'Zona Drop D bawah (5, 7) terisi Suar',
+            check: (w) => w.hasBeaconAt(5, 7)
+          }
+        ]
+      },
+
+      // ==================== CHAPTER 3: KUAS CAT & POLA (4 LEVEL) ====================
+      {
+        id: '3-1',
+        chapter: 3,
+        title: 'Level 3-1: Garis Marka Putih',
+        story: '<code>paintWhite()</code> mengecat petak saat ini dan setiap petak yang dilalui hingga <code>stopPainting()</code> dipanggil. Cat seluruh 4 petak target putih <code>W</code> tanpa mengotori lantai biasa!',
+        hint: 'Maju 1 petak ke (2,2), panggil <code>paintWhite()</code>, maju <code>forward(3)</code> untuk mengecat hingga (2,5), lalu panggil <code>stopPainting()</code>.',
+        conceptRecap: 'Mengontrol awal dan akhir pengecatan lantai menggunakan <code>paintWhite()</code> dan <code>stopPainting()</code>.',
+        optimalLines: 4,
+        maxLines: null,
+        startDir: 1, // Timur
+        map: [
+          '########',
+          '#......#',
+          '#AWWWW.#',
+          '#......#',
+          '########'
+        ],
+        starterCode: `# Cat tepat 4 petak pola W dengan warna putih\nforward(1)\npaintWhite()\n`,
+        solutionCode: `forward(1)\npaintWhite()\nforward(3)\nstopPainting()\n`,
+        objectives: [
+          {
+            label: 'Semua target Putih (W) tercat dengan benar',
+            check: (w) => w.checkPaintTargetsValid()
+          },
+          {
+            label: 'Tidak ada petak lantai biasa yang salah tercat',
+            check: (w) => w.checkNoExtraPaint()
+          }
+        ]
+      },
+      {
+        id: '3-2',
+        chapter: 3,
+        title: 'Level 3-2: Zebra Cross Dua Warna',
+        story: 'Lukislah penyeberangan <strong>Zebra Cross</strong> sesuai pola di lantai: Putih (<code>W</code>) – Hitam (<code>K</code>) – Putih (<code>W</code>) – Putih (<code>W</code>) – Hitam (<code>K</code>) menggunakan <code>paintWhite()</code> dan <code>paintBlack()</code>!',
+        hint: 'Panggil <code>paintWhite()</code> di atas W dan <code>paintBlack()</code> di atas K. Setelah petak terakhir dicat, jangan lupa panggil <code>stopPainting()</code> jika robot masih bergerak.',
+        conceptRecap: 'Mengganti warna kuas secara bergantian antara <code>paintWhite()</code> dan <code>paintBlack()</code>.',
+        optimalLines: 10,
+        maxLines: null,
+        startDir: 1, // Timur
+        map: [
+          '#########',
+          '#.......#',
+          '#AWKWWK.#',
+          '#.......#',
+          '#########'
+        ],
+        starterCode: `# Ikuti pola W (Putih) dan K (Hitam)\nforward(1)\npaintWhite()\nforward(1)\npaintBlack()\n`,
+        solutionCode: `forward(1)\npaintWhite()\nforward(1)\npaintBlack()\nforward(1)\npaintWhite()\nforward(1)\npaintWhite()\nforward(1)\npaintBlack()\nstopPainting()\n`,
+        objectives: [
+          {
+            label: 'Seluruh pola Putih (W) dan Hitam (K) sesuai cetak biru',
+            check: (w) => w.checkPaintTargetsValid()
+          },
+          {
+            label: 'Tidak ada petak di luar pola yang tercat',
+            check: (w) => w.checkNoExtraPaint()
+          }
+        ]
+      },
+      {
+        id: '3-3',
+        chapter: 3,
+        title: 'Level 3-3: Bingkai Kotak',
+        story: 'Lukislah bingkai persegi 3×3 berwarna putih mengikuti cetak biru <code>W</code> di lantai! Pastikan bagian tengah kotak <code>(2, 3)</code> tetap bersih tanpa cat.',
+        hint: 'Maju 1 petak ke sudut kiri atas bingkai (1,2), nyalakan <code>paintWhite()</code>, lalu bentuk persegi 2×2 langkah ke setiap sisi sebelum memanggil <code>stopPainting()</code>.',
+        conceptRecap: 'Menggambar bentuk tertutup pada grid koordinat tanpa mencemari bagian dalam.',
+        optimalLines: 11,
+        maxLines: null,
+        startDir: 1, // Timur
+        map: [
+          '#######',
+          '#AWWW.#',
+          '#.W.W.#',
+          '#.WWW.#',
+          '#.....#',
+          '#######'
+        ],
+        starterCode: `# Gambar bingkai putih 3x3 sesuai pola W\nforward(1)\npaintWhite()\n`,
+        solutionCode: `forward(1)\npaintWhite()\nforward(2)\nright()\nforward(2)\nright()\nforward(2)\nright()\nforward(2)\nstopPainting()\n`,
+        objectives: [
+          {
+            label: 'Seluruh 8 petak bingkai putih (W) tercat sempurna',
+            check: (w) => w.checkPaintTargetsValid()
+          },
+          {
+            label: 'Tidak ada cipratan cat di luar bingkai',
+            check: (w) => w.checkNoExtraPaint()
+          }
+        ]
+      },
+      {
+        id: '3-4',
+        chapter: 3,
+        title: 'Level 3-4: Anak Tangga Cat',
+        story: 'Ujian akhir Chapter 3! Lukislah pola anak tangga diagonal berwarna putih mengikuti 8 petak <code>W</code> dari bawah ke kanan atas.',
+        hint: 'Maju 1 petak ke (4,2), nyalakan <code>paintWhite()</code>, maju 1 ke (4,3), lalu naik tangga selang-seling Utara dan Timur hingga (1,6), kemudian panggil <code>stopPainting()</code>.',
+        conceptRecap: 'Koordinasi gerakan tangga diagonal dengan kontrol kuas cat yang presisi.',
+        optimalLines: 16,
+        maxLines: null,
+        startDir: 1, // Timur
+        map: [
+          '########',
+          '#....WW#',
+          '#...WW.#',
+          '#..WW..#',
+          '#AWW...#',
+          '########'
+        ],
+        starterCode: `# Lukis seluruh pola anak tangga putih W\nforward(1)\npaintWhite()\n`,
+        solutionCode: `forward(1)\npaintWhite()\nforward(1)\nleft()\nforward(1)\nright()\nforward(1)\nleft()\nforward(1)\nright()\nforward(1)\nleft()\nforward(1)\nright()\nforward(1)\nstopPainting()\n`,
+        objectives: [
+          {
+            label: 'Semua 8 petak anak tangga (W) tercat putih',
+            check: (w) => w.checkPaintTargetsValid()
+          },
+          {
+            label: 'Tidak ada petak lantai biasa yang tercat',
+            check: (w) => w.checkNoExtraPaint()
+          }
+        ]
+      },
+
+      // ==================== CHAPTER 4: PERULANGAN & PERCABANGAN (5 LEVEL) ====================
+      {
+        id: '4-1',
+        chapter: 4,
+        title: 'Level 4-1: Lorong Panjang repeat(n)',
+        story: 'Jarak dari <code>A</code> ke bendera <code>B</code> adalah 9 petak, namun batas kode maksimal adalah <strong>4 baris</strong>! Gunakan perulangan <code>repeat(9) { ... }</code> untuk mencapai <code>B</code>.',
+        hint: 'Gunakan blok perulangan:<br><code>repeat(9) {</code><br><code>&nbsp;&nbsp;forward(1)</code><br><code>}</code>',
+        conceptRecap: 'Perulangan <code>repeat(n)</code> menjalankan blok perintah sebanyak <em>n</em> kali secara ringkas.',
+        optimalLines: 3,
+        maxLines: 4,
+        startDir: 1, // Timur
+        map: [
+          '############',
+          '#..........#',
+          '#A........B#',
+          '#..........#',
+          '############'
+        ],
+        starterCode: `# Maksimal 4 baris! Gunakan repeat(9)\nrepeat(9) {\n  forward(1)\n}\n`,
+        solutionCode: `repeat(9) {\n  forward(1)\n}\n`,
+        objectives: [
+          {
+            label: 'Gunakan maksimal 4 baris kode efektif',
+            check: (w, vm, lineCount) => lineCount <= 4
+          },
+          {
+            label: 'Robot mencapai Bendera Tujuan (B)',
+            check: (w) => w.finish && w.robot.row === w.finish.row && w.robot.col === w.finish.col
+          }
+        ]
+      },
+      {
+        id: '4-2',
+        chapter: 4,
+        title: 'Level 4-2: Tangga Otomatis repeat(4)',
+        story: 'Robot harus menaiki 4 anak tangga diagonal menuju bendera <code>B</code> dalam maksimal <strong>6 baris kode</strong>! Temukan pola 1 anak tangga lalu ulangi 4 kali.',
+        hint: 'Dari A (5,1) menghadap Timur, setiap anak tangga terdiri dari: <code>left()</code>, <code>forward(1)</code>, <code>right()</code>, <code>forward(1)</code> di dalam <code>repeat(4) { ... }</code>.',
+        conceptRecap: 'Mengidentifikasi pola iteratif dan merangkumnya ke dalam blok <code>repeat(4)</code>.',
+        optimalLines: 6,
+        maxLines: 6,
+        startDir: 1, // Timur
+        map: [
+          '########',
+          '#....B.#',
+          '#...##.#',
+          '#..##..#',
+          '#.##...#',
+          '#A#....#',
+          '########'
+        ],
+        starterCode: `# Maksimal 6 baris! Ulangi pola 1 anak tangga sebanyak 4 kali\nrepeat(4) {\n  \n}\n`,
+        solutionCode: `repeat(4) {\n  left()\n  forward(1)\n  right()\n  forward(1)\n}\n`,
+        objectives: [
+          {
+            label: 'Gunakan maksimal 6 baris kode efektif',
+            check: (w, vm, lineCount) => lineCount <= 6
+          },
+          {
+            label: 'Robot tiba di puncak tangga Bendera B',
+            check: (w) => w.finish && w.robot.row === w.finish.row && w.robot.col === w.finish.col
+          }
+        ]
+      },
+      {
+        id: '4-3',
+        chapter: 4,
+        title: 'Level 4-3: Pembersih Suar Otomatis',
+        story: '<strong>Peta Dinamis!</strong> Beberapa suar <code>@</code> tersebar secara acak di sepanjang baris 2. Gunakan <code>repeat()</code> dan sensor <code>if (frontIsBeacon()) { pickUp() }</code> untuk membersihkan seluruh suar dan berhenti di bendera <code>B</code> (maksimal <strong>8 baris</strong>)!',
+        hint: 'Di dalam <code>repeat()</code>, cek apakah di depan ada suar dengan <code>if (frontIsBeacon()) { pickUp() }</code> sebelum melangkah <code>forward(1)</code>. Robot dapat membawa lebih dari 1 suar pada mode pembersih otomatis ini!',
+        conceptRecap: 'Menggabungkan perulangan dengan sensor <code>frontIsBeacon()</code> untuk mendeteksi objek pada posisi acak.',
+        optimalLines: 6,
+        maxLines: 8,
+        isDynamic: true,
+        multiCarryAllowed: true, // Memungkinkan robot menyapu banyak suar ke dalam penyimpanan
+        startDir: 1, // Timur
+        map: [
+          '##########',
+          '#........#',
+          '#A.@.@..B#',
+          '#........#',
+          '##########'
+        ],
+        generateDynamic: (world) => {
+          world.beacons.clear();
+          // Acak 2 hingga 3 suar di baris 2 (kolom 3 sampai 7)
+          const cols = [3, 4, 5, 6, 7];
+          for (let i = cols.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [cols[i], cols[j]] = [cols[j], cols[i]];
+          }
+          const count = 2 + Math.floor(Math.random() * 2);
+          cols.slice(0, count).forEach(c => world.beacons.add(world.key(2, c)));
+        },
+        starterCode: `# Klik "Acak Peta" di atas untuk menguji ketangguhan kodemu!\nrepeat() {\n  if (frontIsBeacon()) {\n    pickUp()\n  }\n  forward(1)\n}\n`,
+        solutionCode: `repeat() {\n  if (frontIsBeacon()) {\n    pickUp()\n  }\n  forward(1)\n}\n`,
+        objectives: [
+          {
+            label: 'Gunakan maksimal 8 baris kode efektif',
+            check: (w, vm, lineCount) => lineCount <= 8
+          },
+          {
+            label: 'Semua Suar (@) di lorong berhasil dibersihkan',
+            check: (w) => w.beacons.size === 0
+          },
+          {
+            label: 'Robot mencapai Bendera B (2, 8)',
+            check: (w) => w.finish && w.robot.row === w.finish.row && w.robot.col === w.finish.col
+          }
+        ]
+      },
+      {
+        id: '4-4',
+        chapter: 4,
+        title: 'Level 4-4: Penelusur Lorong Dinamis',
+        story: 'Navigasikan robot menyusuri lorong berkelok huruf S menuju bendera <code>B</code> menggunakan percabangan <code>if / else</code> dengan sensor <code>frontIsClear()</code>, <code>leftIsClear()</code>, dan <code>rightIsClear()</code> dalam maksimal <strong>12 baris kode</strong>!',
+        hint: 'Gunakan perulangan <code>repeat()</code> berisi:<br><code>if (frontIsClear()) { forward(1) } else if (rightIsClear()) { right() } else { left() }</code>',
+        conceptRecap: 'Percabangan bertingkat <code>if / else if / else</code> membuat robot mampu berbelok otomatis mengikuti bentuk koridor.',
+        optimalLines: 9,
+        maxLines: 12,
+        startDir: 1, // Timur
+        map: [
+          '#########',
+          '#A.....##',
+          '######.##',
+          '#......##',
+          '#.#######',
+          '#......B#',
+          '#########'
+        ],
+        starterCode: `# Maksimal 12 baris! Gunakan repeat() + sensor arah\nrepeat() {\n  if (frontIsClear()) {\n    forward(1)\n  } else if (rightIsClear()) {\n    right()\n  } else {\n    left()\n  }\n}\n`,
+        solutionCode: `repeat() {\n  if (frontIsClear()) {\n    forward(1)\n  } else if (rightIsClear()) {\n    right()\n  } else {\n    left()\n  }\n}\n`,
+        objectives: [
+          {
+            label: 'Gunakan maksimal 12 baris kode efektif',
+            check: (w, vm, lineCount) => lineCount <= 12
+          },
+          {
+            label: 'Robot mencapai Bendera B di (5, 7)',
+            check: (w) => w.finish && w.robot.row === w.finish.row && w.robot.col === w.finish.col
+          }
+        ]
+      },
+      {
+        id: '4-5',
+        chapter: 4,
+        title: 'Level 4-5: Ujian Akhir AI Labirin',
+        story: '<strong>Ujian Akhir Kurikulum!</strong> Bebaskan robot dari labirin bercabang menuju bendera <code>B</code> di <code>(1, 8)</code> menggunakan algoritma <em>Right-Hand Rule</em> (selalu prioritaskan belok kanan jika terbuka) dengan <code>repeat()</code> dan sensor dalam maksimal <strong>14 baris kode</strong>!',
+        hint: 'Algoritma <em>Right-Hand Rule</em>:<br>Jika <code>rightIsClear()</code> maka <code>right()</code> lalu <code>forward(1)</code>; jika tidak, jika <code>frontIsClear()</code> maka <code>forward(1)</code>; jika tidak, <code>left()</code>.',
+        conceptRecap: 'Algoritma <em>Right-Hand Rule</em> berbasis sensor otonom mampu menembus labirin bercabang secara mandiri.',
+        optimalLines: 10,
+        maxLines: 14,
+        startDir: 0, // Utara
+        map: [
+          '##########',
+          '#....#..B#',
+          '#.##.#.###',
+          '#.#..#...#',
+          '#.#.####.#',
+          '#.#......#',
+          '#A########',
+          '##########'
+        ],
+        starterCode: `# Ujian Akhir: Gunakan algoritma Right-Hand Rule (maks 14 baris)\nrepeat() {\n  if (rightIsClear()) {\n    right()\n    forward(1)\n  } else if (frontIsClear()) {\n    forward(1)\n  } else {\n    left()\n  }\n}\n`,
+        solutionCode: `repeat() {\n  if (rightIsClear()) {\n    right()\n    forward(1)\n  } else if (frontIsClear()) {\n    forward(1)\n  } else {\n    left()\n  }\n}\n`,
+        objectives: [
+          {
+            label: 'Gunakan maksimal 14 baris kode efektif',
+            check: (w, vm, lineCount) => lineCount <= 14
+          },
+          {
+            label: 'Robot berhasil menembus labirin menuju Bendera B (1, 8)',
+            check: (w) => w.finish && w.robot.row === w.finish.row && w.robot.col === w.finish.col
+          }
+        ]
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 3. TOKENIZER, PARSER AST & GENERATOR VM BAHASA ROBOMIND
+     * ============================================================================
+     */
+    class RoboError extends Error {
+      constructor(msg, line) {
+        super(msg);
+        this.line = line;
+      }
+    }
+
+    function countEffectiveLines(code) {
+      return code
+        .split('\n')
+        .map(l => l.replace(/#.*$|\/\/.*$/, '').trim())
+        .filter(l => l.length > 0).length;
+    }
+
+    class Tokenizer {
+      constructor(src) {
+        this.src = src;
+        this.pos = 0;
+        this.line = 1;
+      }
+      tokenize() {
+        const tokens = [];
+        while (this.pos < this.src.length) {
+          const ch = this.src[this.pos];
+          if (ch === ' ' || ch === '\t' || ch === '\r') { this.pos++; continue; }
+          if (ch === '\n') { this.line++; this.pos++; continue; }
+          if (ch === '#' || (ch === '/' && this.src[this.pos + 1] === '/')) {
+            while (this.pos < this.src.length && this.src[this.pos] !== '\n') this.pos++;
+            continue;
+          }
+          if (ch === '(') { tokens.push({ type: 'LP', val: '(', line: this.line }); this.pos++; continue; }
+          if (ch === ')') { tokens.push({ type: 'RP', val: ')', line: this.line }); this.pos++; continue; }
+          if (ch === '{') { tokens.push({ type: 'LB', val: '{', line: this.line }); this.pos++; continue; }
+          if (ch === '}') { tokens.push({ type: 'RB', val: '}', line: this.line }); this.pos++; continue; }
+          if (ch === ';') { this.pos++; continue; }
+          if (ch === '!') { tokens.push({ type: 'NOT', val: '!', line: this.line }); this.pos++; continue; }
+          if (ch === '&' && this.src[this.pos + 1] === '&') {
+            tokens.push({ type: 'AND', val: '&&', line: this.line }); this.pos += 2; continue;
+          }
+          if (ch === '|' && this.src[this.pos + 1] === '|') {
+            tokens.push({ type: 'OR', val: '||', line: this.line }); this.pos += 2; continue;
+          }
+          if (/[0-9]/.test(ch)) {
+            let num = '';
+            const startLine = this.line;
+            while (this.pos < this.src.length && /[0-9]/.test(this.src[this.pos])) num += this.src[this.pos++];
+            tokens.push({ type: 'NUM', val: parseInt(num, 10), line: startLine });
+            continue;
+          }
+          if (/[a-zA-Z_]/.test(ch)) {
+            let id = '';
+            const startLine = this.line;
+            while (this.pos < this.src.length && /[a-zA-Z0-9_]/.test(this.src[this.pos])) id += this.src[this.pos++];
+            if (['repeat', 'if', 'else', 'while', 'procedure'].includes(id)) {
+              tokens.push({ type: 'KW', val: id, line: startLine });
+            } else if (id === 'true' || id === 'false') {
+              tokens.push({ type: 'BOOL', val: id === 'true', line: startLine });
+            } else {
+              tokens.push({ type: 'ID', val: id, line: startLine });
+            }
+            continue;
+          }
+          throw new RoboError(`Baris ${this.line}: Karakter tidak dikenali '${ch}'.`, this.line);
+        }
+        tokens.push({ type: 'EOF', val: null, line: this.line });
+        return tokens;
+      }
+    }
+
+    class Parser {
+      constructor(tokens) {
+        this.tokens = tokens;
+        this.pos = 0;
+      }
+      peek() { return this.tokens[this.pos]; }
+      next() { return this.tokens[this.pos++]; }
+      expect(type, msg) {
+        const t = this.peek();
+        if (t.type !== type) {
+          throw new RoboError(`Baris ${t.line}: ${msg}.`, t.line);
+        }
+        return this.next();
+      }
+      parse() {
+        const procedures = {};
+        const body = [];
+        while (this.peek().type !== 'EOF') {
+          if (this.peek().type === 'KW' && this.peek().val === 'procedure') {
+            const p = this.parseProc();
+            procedures[p.name] = p;
+          } else {
+            body.push(this.parseStmt());
+          }
+        }
+        return { procedures, body };
+      }
+      parseProc() {
+        const kw = this.next();
+        const id = this.expect('ID', "Diharapkan nama prosedur setelah 'procedure'");
+        this.expect('LP', `Diharapkan '(' setelah '${id.val}'`);
+        this.expect('RP', `Diharapkan ')' setelah '${id.val}('`);
+        const body = this.parseBlock();
+        return { name: id.val, body, line: kw.line };
+      }
+      parseBlock() {
+        this.expect('LB', "Diharapkan '{' untuk membuka blok perintah");
+        const stmts = [];
+        while (this.peek().type !== 'RB' && this.peek().type !== 'EOF') {
+          stmts.push(this.parseStmt());
+        }
+        this.expect('RB', "Diharapkan '}' untuk menutup blok perintah");
+        return stmts;
+      }
+      parseStmt() {
+        const t = this.peek();
+        if (t.type === 'KW') {
+          if (t.val === 'repeat') return this.parseRepeat();
+          if (t.val === 'while') return this.parseWhile();
+          if (t.val === 'if') return this.parseIf();
+          if (t.val === 'else') throw new RoboError(`Baris ${t.line}: Kata kunci 'else' tanpa pasangan 'if'.`, t.line);
+        }
+        if (t.type === 'ID') return this.parseCall();
+        throw new RoboError(`Baris ${t.line}: Perintah tidak dikenali '${t.val}'.`, t.line);
+      }
+      parseRepeat() {
+        const kw = this.next();
+        this.expect('LP', "Diharapkan '(' setelah 'repeat'");
+        let count = null;
+        if (this.peek().type !== 'RP') {
+          count = this.expect('NUM', "Isi 'repeat(...)' harus berupa angka bulat positif").val;
+        }
+        this.expect('RP', "Diharapkan ')' setelah 'repeat'");
+        const body = this.parseBlock();
+        return { type: 'Repeat', count, body, line: kw.line };
+      }
+      parseWhile() {
+        const kw = this.next();
+        this.expect('LP', "Diharapkan '(' setelah 'while'");
+        const cond = this.parseOr();
+        this.expect('RP', "Diharapkan ')' setelah kondisi 'while'");
+        const body = this.parseBlock();
+        return { type: 'While', cond, body, line: kw.line };
+      }
+      parseIf() {
+        const kw = this.next();
+        this.expect('LP', "Diharapkan '(' setelah 'if'");
+        const cond = this.parseOr();
+        this.expect('RP', "Diharapkan ')' setelah kondisi 'if'");
+        const thenBody = this.parseBlock();
+        let elseBody = null;
+        if (this.peek().type === 'KW' && this.peek().val === 'else') {
+          this.next();
+          if (this.peek().type === 'KW' && this.peek().val === 'if') {
+            elseBody = [this.parseIf()];
+          } else {
+            elseBody = this.parseBlock();
+          }
+        }
+        return { type: 'If', cond, thenBody, elseBody, line: kw.line };
+      }
+      parseCall() {
+        const id = this.next();
+        this.expect('LP', `Diharapkan '(' setelah perintah '${id.val}'`);
+        let arg = null;
+        if (this.peek().type !== 'RP') {
+          arg = this.expect('NUM', `Argumen untuk '${id.val}' harus berupa angka bulat`).val;
+        }
+        this.expect('RP', `Diharapkan ')' untuk menutup perintah '${id.val}'`);
+        return { type: 'Call', name: id.val, arg, line: id.line };
+      }
+      parseOr() {
+        let left = this.parseAnd();
+        while (this.peek().type === 'OR') {
+          const op = this.next();
+          left = { type: 'BinOp', op: '||', left, right: this.parseAnd(), line: op.line };
+        }
+        return left;
+      }
+      parseAnd() {
+        let left = this.parseNot();
+        while (this.peek().type === 'AND') {
+          const op = this.next();
+          left = { type: 'BinOp', op: '&&', left, right: this.parseNot(), line: op.line };
+        }
+        return left;
+      }
+      parseNot() {
+        if (this.peek().type === 'NOT') {
+          const op = this.next();
+          return { type: 'Not', expr: this.parseNot(), line: op.line };
+        }
+        return this.parsePrimary();
+      }
+      parsePrimary() {
+        const t = this.peek();
+        if (t.type === 'BOOL') { this.next(); return { type: 'Bool', val: t.val, line: t.line }; }
+        if (t.type === 'LP') {
+          this.next();
+          const e = this.parseOr();
+          this.expect('RP', "Diharapkan ')' untuk menutup tanda kurung kondisi");
+          return e;
+        }
+        if (t.type === 'ID') {
+          const id = this.next();
+          this.expect('LP', `Diharapkan '()' setelah sensor '${id.val}'`);
+          this.expect('RP', `Diharapkan ')' setelah sensor '${id.val}'`);
+          return { type: 'Sensor', name: id.val, line: id.line };
+        }
+        throw new RoboError(`Baris ${t.line}: Kondisi sensor tidak valid '${t.val}'.`, t.line);
+      }
+    }
+
+    const ACTIONS = new Set([
+      'forward', 'backward', 'left', 'right',
+      'pickUp', 'putDown',
+      'paintWhite', 'paintBlack', 'stopPainting', 'end'
+    ]);
+
+    const SENSORS = new Set([
+      'frontIsClear', 'leftIsClear', 'rightIsClear',
+      'frontIsObstacle', 'leftIsObstacle', 'rightIsObstacle',
+      'frontIsBeacon', 'leftIsBeacon', 'rightIsBeacon',
+      'frontIsWhite', 'frontIsBlack'
+    ]);
+
+    class RoboVM {
+      constructor(ast, world) {
+        this.ast = ast;
+        this.world = world;
+        this.finished = false;
+        this.executedOps = 0;
+        this.MAX_OPS = 600;
+        this.gen = this.runBlock(this.ast.body);
+      }
+
+      evalCond(node) {
+        if (node.type === 'Bool') return node.val;
+        if (node.type === 'Not') return !this.evalCond(node.expr);
+        if (node.type === 'BinOp') {
+          return node.op === '&&'
+            ? this.evalCond(node.left) && this.evalCond(node.right)
+            : this.evalCond(node.left) || this.evalCond(node.right);
+        }
+        if (node.type === 'Sensor') {
+          if (!SENSORS.has(node.name)) {
+            throw new RoboError(`Baris ${node.line}: Sensor '${node.name}()' tidak dikenal.`, node.line);
+          }
+          return this.world.sense(node.name);
+        }
+        throw new RoboError(`Baris ${node.line}: Ekspresi logika tidak valid.`, node.line);
+      }
+
+      guardOps(line) {
+        this.executedOps++;
+        if (this.executedOps > this.MAX_OPS) {
+          throw new RoboError(`Baris ${line}: Batas maksimal 600 operasi terlampaui (kemungkinan perulangan tanpa henti).`, line);
+        }
+      }
+
+      *runBlock(stmts) {
+        for (const s of stmts) {
+          if (this.finished) return;
+          yield* this.runStmt(s);
+        }
+      }
+
+      *runStmt(s) {
+        if (this.finished) return;
+        if (s.type === 'Call') {
+          const { name, arg, line } = s;
+          if (ACTIONS.has(name)) {
+            if (name === 'forward' || name === 'backward') {
+              const count = arg !== null ? arg : 1;
+              if (count === 0) {
+                this.guardOps(line);
+                yield { line, kind: 'noop' };
+              } else {
+                for (let i = 0; i < count; i++) {
+                  if (this.finished) return;
+                  this.guardOps(line);
+                  this.world.execAction(name, line);
+                  yield { line, kind: 'action' };
+                }
+              }
+            } else {
+              if (arg !== null) {
+                throw new RoboError(`Baris ${line}: Perintah '${name}()' tidak menerima angka argumen.`, line);
+              }
+              this.guardOps(line);
+              if (name === 'end') {
+                this.finished = true;
+                yield { line, kind: 'end' };
+                return;
+              }
+              this.world.execAction(name, line);
+              yield { line, kind: 'action' };
+            }
+          } else if (this.ast.procedures[name]) {
+            this.guardOps(line);
+            yield* this.runBlock(this.ast.procedures[name].body);
+          } else {
+            throw new RoboError(`Baris ${line}: Perintah '${name}()' tidak dikenali.`, line);
+          }
+        } else if (s.type === 'Repeat') {
+          if (s.count === null) {
+            while (!this.finished) {
+              this.guardOps(s.line);
+              if (s.body.length === 0) yield { line: s.line, kind: 'loop' };
+              else yield* this.runBlock(s.body);
+            }
+          } else {
+            for (let i = 0; i < s.count; i++) {
+              if (this.finished) return;
+              yield* this.runBlock(s.body);
+            }
+          }
+        } else if (s.type === 'While') {
+          while (!this.finished) {
+            this.guardOps(s.line);
+            const ok = this.evalCond(s.cond);
+            yield { line: s.line, kind: 'sense' };
+            if (!ok) break;
+            yield* this.runBlock(s.body);
+          }
+        } else if (s.type === 'If') {
+          this.guardOps(s.line);
+          const ok = this.evalCond(s.cond);
+          yield { line: s.line, kind: 'sense' };
+          if (ok) yield* this.runBlock(s.thenBody);
+          else if (s.elseBody) yield* this.runBlock(s.elseBody);
+        }
+      }
+
+      step() {
+        if (this.finished) return { done: true };
+        const res = this.gen.next();
+        if (res.done) {
+          this.finished = true;
+          return { done: true };
+        }
+        return { done: false, info: res.value };
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 4. GRID WORLD STATE (KOORDINAT KONSISTEN map[row][col])
+     * 0 = Utara (row-1), 1 = Timur (col+1), 2 = Selatan (row+1), 3 = Barat (col-1)
+     * ============================================================================
+     */
+    const DIRS = [
+      { dRow: -1, dCol: 0, name: 'Utara' },
+      { dRow: 0, dCol: 1, name: 'Timur' },
+      { dRow: 1, dCol: 0, name: 'Selatan' },
+      { dRow: 0, dCol: -1, name: 'Barat' }
+    ];
+
+    class GridWorld {
+      constructor() {
+        this.rows = 5;
+        this.cols = 7;
+        this.walls = new Set();
+        this.beacons = new Set();
+        this.dropZones = [];
+        this.paintTargets = [];
+        this.paint = new Map();
+        this.checkpoints = [];
+        this.visitedCheckpoints = new Set();
+        this.startPos = { row: 2, col: 1, dir: 1 };
+        this.finish = null;
+        this.radarWaves = [];
+        this.multiCarryAllowed = false;
+        this.snapshot = null;
+
+        this.robot = {
+          row: 2, col: 1, dir: 1,
+          vRow: 2, vCol: 1, vAngle: Math.PI / 2,
+          brush: null,
+          beaconCount: 0,
+          steps: 0
+        };
+      }
+
+      key(row, col) { return `${row},${col}`; }
+
+      loadLevel(lvl) {
+        const grid = lvl.map;
+        this.rows = grid.length;
+        this.cols = grid[0].length;
+        this.walls.clear();
+        this.beacons.clear();
+        this.dropZones = [];
+        this.paintTargets = [];
+        this.paint.clear();
+        this.checkpoints = [];
+        this.visitedCheckpoints.clear();
+        this.radarWaves = [];
+        this.finish = null;
+        this.multiCarryAllowed = Boolean(lvl.multiCarryAllowed);
+
+        for (let r = 0; r < this.rows; r++) {
+          for (let c = 0; c < this.cols; c++) {
+            const ch = grid[r][c];
+            if (ch === '#') this.walls.add(this.key(r, c));
+            else if (ch === 'A') this.startPos = { row: r, col: c, dir: lvl.startDir };
+            else if (ch === 'B') this.finish = { row: r, col: c };
+            else if (ch === 'C') this.checkpoints.push({ row: r, col: c });
+            else if (ch === '@') this.beacons.add(this.key(r, c));
+            else if (ch === 'D') this.dropZones.push({ row: r, col: c });
+            else if (ch === 'W') this.paintTargets.push({ row: r, col: c, color: 'white' });
+            else if (ch === 'K') this.paintTargets.push({ row: r, col: c, color: 'black' });
+          }
+        }
+
+        if (lvl.generateDynamic) {
+          lvl.generateDynamic(this);
+        }
+
+        this.resetRobotOnly();
+        this.saveSnapshot();
+      }
+
+      saveSnapshot() {
+        this.snapshot = {
+          rows: this.rows,
+          cols: this.cols,
+          startPos: { ...this.startPos },
+          finish: this.finish ? { ...this.finish } : null,
+          walls: Array.from(this.walls),
+          beacons: Array.from(this.beacons),
+          dropZones: this.dropZones.map(d => ({ ...d })),
+          paintTargets: this.paintTargets.map(p => ({ ...p })),
+          checkpoints: this.checkpoints.map(c => ({ ...c })),
+          multiCarryAllowed: this.multiCarryAllowed
+        };
+      }
+
+      restoreSnapshot() {
+        if (!this.snapshot) return;
+        this.rows = this.snapshot.rows;
+        this.cols = this.snapshot.cols;
+        this.startPos = { ...this.snapshot.startPos };
+        this.finish = this.snapshot.finish ? { ...this.snapshot.finish } : null;
+        this.walls = new Set(this.snapshot.walls);
+        this.beacons = new Set(this.snapshot.beacons);
+        this.dropZones = this.snapshot.dropZones.map(d => ({ ...d }));
+        this.paintTargets = this.snapshot.paintTargets.map(p => ({ ...p }));
+        this.checkpoints = this.snapshot.checkpoints.map(c => ({ ...c }));
+        this.multiCarryAllowed = this.snapshot.multiCarryAllowed;
+        this.paint.clear();
+        this.visitedCheckpoints.clear();
+        this.radarWaves = [];
+        this.resetRobotOnly();
+      }
+
+      resetRobotOnly() {
+        this.robot = {
+          row: this.startPos.row,
+          col: this.startPos.col,
+          dir: this.startPos.dir,
+          vRow: this.startPos.row,
+          vCol: this.startPos.col,
+          vAngle: this.startPos.dir * (Math.PI / 2),
+          brush: null,
+          beaconCount: 0,
+          steps: 0
+        };
+        this.recordCheckpoint();
+      }
+
+      inBounds(row, col) { return row >= 0 && row < this.rows && col >= 0 && col < this.cols; }
+      isWall(row, col) { return !this.inBounds(row, col) || this.walls.has(this.key(row, col)); }
+      hasBeaconAt(row, col) { return this.beacons.has(this.key(row, col)); }
+      getPaint(row, col) { return this.paint.get(this.key(row, col)) || null; }
+
+      relCoord(relDir) {
+        const absDir = (this.robot.dir + relDir) % 4;
+        const d = DIRS[absDir];
+        return { row: this.robot.row + d.dRow, col: this.robot.col + d.dCol };
+      }
+
+      recordCheckpoint() {
+        const k = this.key(this.robot.row, this.robot.col);
+        if (this.checkpoints.some(c => this.key(c.row, c.col) === k)) {
+          this.visitedCheckpoints.add(k);
+        }
+      }
+
+      allCheckpointsVisited() {
+        return this.checkpoints.every(c => this.visitedCheckpoints.has(this.key(c.row, c.col)));
+      }
+
+      allDropZonesFilled() {
+        return this.dropZones.every(dz => this.hasBeaconAt(dz.row, dz.col));
+      }
+
+      checkPaintTargetsValid() {
+        if (this.paintTargets.length === 0) return true;
+        return this.paintTargets.every(t => this.getPaint(t.row, t.col) === t.color);
+      }
+
+      checkNoExtraPaint() {
+        const targetMap = new Map(this.paintTargets.map(t => [this.key(t.row, t.col), t.color]));
+        for (const [k, color] of this.paint.entries()) {
+          if (!targetMap.has(k) || targetMap.get(k) !== color) return false;
+        }
+        return true;
+      }
+
+      sense(name) {
+        let rel = 0;
+        if (name.startsWith('left')) rel = 3;
+        else if (name.startsWith('right')) rel = 1;
+
+        const target = this.relCoord(rel);
+        this.radarWaves.push({ row: target.row, col: target.col, age: 0 });
+        sfx.radar();
+
+        if (name.endsWith('IsClear')) return !this.isWall(target.row, target.col) && !this.hasBeaconAt(target.row, target.col);
+        if (name.endsWith('IsObstacle')) return this.isWall(target.row, target.col) || this.hasBeaconAt(target.row, target.col);
+        if (name.endsWith('IsBeacon')) return this.hasBeaconAt(target.row, target.col);
+        if (name.endsWith('IsWhite')) return this.getPaint(target.row, target.col) === 'white';
+        if (name.endsWith('IsBlack')) return this.getPaint(target.row, target.col) === 'black';
+        return false;
+      }
+
+      execAction(act, line) {
+        if (act === 'forward' || act === 'backward') {
+          const dest = this.relCoord(act === 'forward' ? 0 : 2);
+          if (this.isWall(dest.row, dest.col)) {
+            sfx.error();
+            throw new RoboError(`Baris ${line}: Robot menabrak tembok di petak (baris ${dest.row}, kolom ${dest.col})!`, line);
+          }
+          if (this.hasBeaconAt(dest.row, dest.col)) {
+            sfx.error();
+            throw new RoboError(`Baris ${line}: Jalur terhalang Suar di (baris ${dest.row}, kolom ${dest.col})! Gunakan pickUp() terlebih dahulu.`, line);
+          }
+          if (this.robot.brush) {
+            this.paint.set(this.key(this.robot.row, this.robot.col), this.robot.brush);
+          }
+          this.robot.row = dest.row;
+          this.robot.col = dest.col;
+          this.robot.steps++;
+          if (this.robot.brush) {
+            this.paint.set(this.key(dest.row, dest.col), this.robot.brush);
+          }
+          this.recordCheckpoint();
+          sfx.move();
+        } else if (act === 'left') {
+          this.robot.dir = (this.robot.dir + 3) % 4;
+          this.robot.steps++;
+          sfx.turn();
+        } else if (act === 'right') {
+          this.robot.dir = (this.robot.dir + 1) % 4;
+          this.robot.steps++;
+          sfx.turn();
+        } else if (act === 'paintWhite') {
+          this.robot.brush = 'white';
+          this.paint.set(this.key(this.robot.row, this.robot.col), 'white');
+          sfx.paint();
+        } else if (act === 'paintBlack') {
+          this.robot.brush = 'black';
+          this.paint.set(this.key(this.robot.row, this.robot.col), 'black');
+          sfx.paint();
+        } else if (act === 'stopPainting') {
+          this.robot.brush = null;
+        } else if (act === 'pickUp') {
+          const front = this.relCoord(0);
+          if (!this.hasBeaconAt(front.row, front.col)) {
+            sfx.error();
+            throw new RoboError(`Baris ${line}: Tidak ada Suar tepat 1 petak di depan robot (${front.row}, ${front.col}).`, line);
+          }
+          if (!this.multiCarryAllowed && this.robot.beaconCount >= 1) {
+            sfx.error();
+            throw new RoboError(`Baris ${line}: Penjepit robot sudah membawa 1 Suar! Letakkan dulu dengan putDown().`, line);
+          }
+          this.beacons.delete(this.key(front.row, front.col));
+          this.robot.beaconCount++;
+          this.robot.steps++;
+          sfx.pickup();
+        } else if (act === 'putDown') {
+          if (this.robot.beaconCount <= 0) {
+            sfx.error();
+            throw new RoboError(`Baris ${line}: Robot tidak sedang membawa Suar untuk diletakkan.`, line);
+          }
+          const front = this.relCoord(0);
+          if (this.isWall(front.row, front.col) || this.hasBeaconAt(front.row, front.col)) {
+            sfx.error();
+            throw new RoboError(`Baris ${line}: Petak di depan robot (${front.row}, ${front.col}) terhalang!`, line);
+          }
+          this.beacons.add(this.key(front.row, front.col));
+          this.robot.beaconCount--;
+          this.robot.steps++;
+          sfx.putdown();
+        }
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 5. HTML5 CANVAS 2D RENDERER (TAJAM UNTUK SMARTBOARD & MOBILE)
+     * ============================================================================
+     */
+    class ArenaRenderer {
+      constructor(canvas, world) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.world = world;
+        this.tileSize = 52;
+        this.zoom = 1;
+        this.panX = 0;
+        this.panY = 0;
+        this.hoverTile = null;
+        this.time = 0;
+        this.showGripperHighlight = true;
+      }
+
+      resize() {
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        this.canvas.width = rect.width * dpr;
+        this.canvas.height = rect.height * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.vw = rect.width;
+        this.vh = rect.height;
+      }
+
+      fitCamera() {
+        if (!this.vw) this.resize();
+        const pad = 74;
+        const sx = (this.vw - pad) / (this.world.cols * this.tileSize);
+        const sy = (this.vh - pad) / (this.world.rows * this.tileSize);
+        this.zoom = Math.max(0.45, Math.min(1.4, Math.min(sx, sy)));
+        this.centerCamera();
+      }
+
+      centerCamera() {
+        if (!this.vw) this.resize();
+        const w = this.world.cols * this.tileSize * this.zoom;
+        const h = this.world.rows * this.tileSize * this.zoom;
+        this.panX = (this.vw - w) / 2;
+        this.panY = (this.vh - h) / 2 + 8;
+      }
+
+      screenToGrid(cx, cy) {
+        const rect = this.canvas.getBoundingClientRect();
+        const ts = this.tileSize * this.zoom;
+        const col = Math.floor((cx - rect.left - this.panX) / ts);
+        const row = Math.floor((cy - rect.top - this.panY) / ts);
+        return this.world.inBounds(row, col) ? { row, col } : null;
+      }
+
+      update(dt) {
+        this.time += dt;
+        const r = this.world.robot;
+        const k = Math.min(1, dt * 16);
+        r.vRow += (r.row - r.vRow) * k;
+        r.vCol += (r.col - r.vCol) * k;
+
+        const targetAngle = r.dir * (Math.PI / 2);
+        let diff = targetAngle - r.vAngle;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        r.vAngle += diff * k;
+
+        this.world.radarWaves.forEach(w => w.age += dt);
+        this.world.radarWaves = this.world.radarWaves.filter(w => w.age < 0.55);
+      }
+
+      roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      draw() {
+        const ctx = this.ctx;
+        if (!this.vw || !this.vh) return;
+
+        ctx.fillStyle = '#070b14';
+        ctx.fillRect(0, 0, this.vw, this.vh);
+
+        ctx.save();
+        ctx.translate(this.panX, this.panY);
+        const ts = this.tileSize * this.zoom;
+        const totalW = this.world.cols * ts;
+        const totalH = this.world.rows * ts;
+
+        // Outer Arena Shadow Frame
+        ctx.shadowColor = 'rgba(0,0,0,0.6)';
+        ctx.shadowBlur = 24;
+        ctx.fillStyle = '#94a3b8';
+        this.roundRect(ctx, -4, -4, totalW + 8, totalH + 8, 10);
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+
+        // 1. Floor Checkerboard
+        for (let r = 0; r < this.world.rows; r++) {
+          for (let c = 0; c < this.world.cols; c++) {
+            ctx.fillStyle = (r + c) % 2 === 0 ? '#e2e8f0' : '#cbd5e1';
+            ctx.fillRect(c * ts, r * ts, ts, ts);
+            ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(c * ts + 0.5, r * ts + 0.5, ts - 1, ts - 1);
+          }
+        }
+
+        // 2. Paint Blueprint Targets (W & K)
+        this.world.paintTargets.forEach(pt => {
+          const pad = ts * 0.16;
+          ctx.save();
+          ctx.strokeStyle = pt.color === 'white' ? '#0284c7' : '#334155';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 4]);
+          this.roundRect(ctx, pt.col * ts + pad, pt.row * ts + pad, ts - pad * 2, ts - pad * 2, 6);
+          ctx.stroke();
+
+          ctx.fillStyle = pt.color === 'white' ? 'rgba(255,255,255,0.45)' : 'rgba(15,23,42,0.22)';
+          ctx.fill();
+
+          ctx.setLineDash([]);
+          ctx.fillStyle = pt.color === 'white' ? '#0369a1' : '#1e293b';
+          ctx.font = `700 ${Math.max(9, ts * 0.19)}px monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(pt.color === 'white' ? 'W' : 'K', (pt.col + 0.5) * ts, (pt.row + 0.5) * ts);
+          ctx.restore();
+        });
+
+        // 3. Actual Paint Strokes
+        this.world.paint.forEach((color, key) => {
+          const [r, c] = key.split(',').map(Number);
+          const pad = ts * 0.13;
+          ctx.fillStyle = color === 'white' ? '#ffffff' : '#0f172a';
+          this.roundRect(ctx, c * ts + pad, r * ts + pad, ts - pad * 2, ts - pad * 2, 7);
+          ctx.fill();
+          ctx.strokeStyle = color === 'white' ? '#94a3b8' : '#334155';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+
+        // 4. Start Marker "A"
+        const sr = this.world.startPos.row;
+        const sc = this.world.startPos.col;
+        ctx.save();
+        ctx.fillStyle = 'rgba(14, 165, 233, 0.22)';
+        ctx.fillRect(sc * ts + 3, sr * ts + 3, ts - 6, ts - 6);
+        ctx.fillStyle = '#0369a1';
+        ctx.font = `800 ${Math.max(11, ts * 0.24)}px system-ui, sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('A', sc * ts + 5, sr * ts + 4);
+        ctx.restore();
+
+        // 5. Checkpoints "C"
+        this.world.checkpoints.forEach(cp => {
+          const visited = this.world.visitedCheckpoints.has(this.world.key(cp.row, cp.col));
+          const cx = (cp.col + 0.5) * ts;
+          const cy = (cp.row + 0.5) * ts;
+          ctx.save();
+          ctx.fillStyle = visited ? 'rgba(16, 185, 129, 0.26)' : 'rgba(56, 189, 248, 0.26)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, ts * 0.32, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = visited ? '#059669' : '#0284c7';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          ctx.fillStyle = visited ? '#065f46' : '#0369a1';
+          ctx.font = `800 ${Math.max(10, ts * 0.22)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(visited ? '✓' : 'C', cx, cy);
+          ctx.restore();
+        });
+
+        // 6. Drop Zones "D"
+        this.world.dropZones.forEach(dz => {
+          const cx = (dz.col + 0.5) * ts;
+          ctx.save();
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+          ctx.strokeStyle = '#059669';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([5, 4]);
+          this.roundRect(ctx, dz.col * ts + ts * 0.12, dz.row * ts + ts * 0.12, ts * 0.76, ts * 0.76, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#047857';
+          ctx.font = `800 ${Math.max(9, ts * 0.19)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('DROP', cx, (dz.row + 0.92) * ts);
+          ctx.restore();
+        });
+
+        // 7. Finish Flag "B"
+        if (this.world.finish) {
+          const fr = this.world.finish.row;
+          const fc = this.world.finish.col;
+          ctx.save();
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+          ctx.fillRect(fc * ts + 2, fr * ts + 2, ts - 4, ts - 4);
+          ctx.strokeStyle = '#059669';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(fc * ts + 3, fr * ts + 3, ts - 6, ts - 6);
+
+          const px = (fc + 0.34) * ts;
+          const topY = (fr + 0.2) * ts;
+          const botY = (fr + 0.82) * ts;
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(px, topY);
+          ctx.lineTo(px, botY);
+          ctx.stroke();
+
+          ctx.fillStyle = '#10b981';
+          ctx.beginPath();
+          ctx.moveTo(px, topY);
+          ctx.lineTo((fc + 0.78) * ts, (fr + 0.34) * ts);
+          ctx.lineTo(px, (fr + 0.48) * ts);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#065f46';
+          ctx.font = `800 ${Math.max(11, ts * 0.24)}px sans-serif`;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('B', (fc + 0.88) * ts, (fr + 0.92) * ts);
+          ctx.restore();
+        }
+
+        // 8. Walls "#"
+        this.world.walls.forEach(key => {
+          const [r, c] = key.split(',').map(Number);
+          const wx = c * ts;
+          const wy = r * ts;
+          ctx.fillStyle = '#7f1d1d';
+          ctx.fillRect(wx, wy, ts, ts);
+
+          const g = ctx.createLinearGradient(wx, wy, wx + ts, wy + ts);
+          g.addColorStop(0, '#dc2626');
+          g.addColorStop(1, '#991b1b');
+          ctx.fillStyle = g;
+          ctx.fillRect(wx + 1, wy + 1, ts - 2, ts - ts * 0.1);
+
+          ctx.strokeStyle = 'rgba(69, 10, 10, 0.55)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(wx + 2, wy + ts * 0.46);
+          ctx.lineTo(wx + ts - 2, wy + ts * 0.46);
+          ctx.moveTo(wx + ts * 0.5, wy + 2);
+          ctx.moveTo(wx + ts * 0.5, wy + 2);
+          ctx.lineTo(wx + ts * 0.5, wy + ts * 0.46);
+          ctx.stroke();
+        });
+
+        // 9. Target Gripper Tile Highlight (1 step ahead of robot)
+        if (this.showGripperHighlight) {
+          const front = this.world.relCoord(0);
+          if (this.world.inBounds(front.row, front.col) && !this.world.isWall(front.row, front.col)) {
+            ctx.save();
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 3]);
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.12)';
+            ctx.fillRect(front.col * ts + 3, front.row * ts + 3, ts - 6, ts - 6);
+            ctx.strokeRect(front.col * ts + 3, front.row * ts + 3, ts - 6, ts - 6);
+            ctx.restore();
+          }
+        }
+
+        // 10. Beacons "@"
+        this.world.beacons.forEach(key => {
+          const [r, c] = key.split(',').map(Number);
+          this.drawBeacon((c + 0.5) * ts, (r + 0.5) * ts, ts * 0.32);
+        });
+
+        // 11. Sensor Radar Pulses
+        this.world.radarWaves.forEach(w => {
+          const alpha = Math.max(0, 1 - w.age / 0.55);
+          const cx = (w.col + 0.5) * ts;
+          const cy = (w.row + 0.5) * ts;
+          ctx.save();
+          ctx.strokeStyle = `rgba(16, 185, 129, ${alpha})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(cx, cy, ts * (0.15 + w.age * 0.7), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // 12. Hover Tile Highlight
+        if (this.hoverTile) {
+          ctx.save();
+          ctx.strokeStyle = '#0284c7';
+          ctx.lineWidth = 2;
+          ctx.fillStyle = 'rgba(14, 165, 233, 0.15)';
+          ctx.fillRect(this.hoverTile.col * ts + 1, this.hoverTile.row * ts + 1, ts - 2, ts - 2);
+          ctx.strokeRect(this.hoverTile.col * ts + 1, this.hoverTile.row * ts + 1, ts - 2, ts - 2);
+          ctx.restore();
+        }
+
+        // 13. Robot Sprite
+        this.drawRobot(ts);
+
+        ctx.restore();
+      }
+
+      drawBeacon(cx, cy, rad) {
+        const ctx = this.ctx;
+        const pulse = 1 + Math.sin(this.time * 5) * 0.08;
+        ctx.save();
+        const glow = ctx.createRadialGradient(cx, cy, rad * 0.2, cx, cy, rad * 1.6 * pulse);
+        glow.addColorStop(0, 'rgba(251, 191, 36, 0.85)');
+        glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad * 1.6 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad * 0.92, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad * 0.74, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fef3c7';
+        ctx.beginPath();
+        ctx.arc(cx - rad * 0.22, cy - rad * 0.22, rad * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      drawRobot(ts) {
+        const ctx = this.ctx;
+        const r = this.world.robot;
+        const cx = (r.vCol + 0.5) * ts;
+        const cy = (r.vRow + 0.5) * ts;
+        const sz = ts * 0.74;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(r.vAngle);
+
+        // Direction Pointer Arrow ahead of chassis
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.moveTo(0, -sz * 0.68);
+        ctx.lineTo(-sz * 0.14, -sz * 0.52);
+        ctx.lineTo(sz * 0.14, -sz * 0.52);
+        ctx.closePath();
+        ctx.fill();
+
+        // Wheels
+        ctx.fillStyle = '#1e293b';
+        this.roundRect(ctx, -sz * 0.52, -sz * 0.34, sz * 0.16, sz * 0.68, 4);
+        ctx.fill();
+        this.roundRect(ctx, sz * 0.36, -sz * 0.34, sz * 0.16, sz * 0.68, 4);
+        ctx.fill();
+
+        // Gripper arms (facing -Y)
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = Math.max(2.5, ts * 0.06);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-sz * 0.22, -sz * 0.35);
+        ctx.lineTo(-sz * 0.26, -sz * 0.54);
+        ctx.lineTo(-sz * 0.12, -sz * 0.60);
+        ctx.moveTo(sz * 0.22, -sz * 0.35);
+        ctx.lineTo(sz * 0.26, -sz * 0.54);
+        ctx.lineTo(sz * 0.12, -sz * 0.60);
+        ctx.stroke();
+
+        if (r.beaconCount > 0) {
+          this.drawBeacon(0, -sz * 0.52, ts * 0.2);
+        }
+
+        // Body
+        const grad = ctx.createLinearGradient(-sz * 0.4, -sz * 0.4, sz * 0.4, sz * 0.4);
+        grad.addColorStop(0, '#38bdf8');
+        grad.addColorStop(1, '#1d4ed8');
+        ctx.fillStyle = grad;
+        this.roundRect(ctx, -sz * 0.38, -sz * 0.38, sz * 0.76, sz * 0.76, sz * 0.2);
+        ctx.fill();
+        ctx.strokeStyle = '#bae6fd';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Brush indicator
+        if (r.brush) {
+          ctx.fillStyle = r.brush === 'white' ? '#ffffff' : '#090d16';
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, sz * 0.2, sz * 0.12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Visor & glowing eyes
+        ctx.fillStyle = '#0f172a';
+        this.roundRect(ctx, -sz * 0.28, -sz * 0.30, sz * 0.56, sz * 0.24, 5);
+        ctx.fill();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(-sz * 0.13, -sz * 0.18, sz * 0.06, 0, Math.PI * 2);
+        ctx.arc(sz * 0.13, -sz * 0.18, sz * 0.06, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 6. MAIN CURRICULUM APPLICATION CONTROLLER
+     * ============================================================================
+     */
+    const PALETTE_ITEMS = {
+      navigasi: [
+        { label: 'forward(1)', code: 'forward(1)', cls: '' },
+        { label: 'forward(4)', code: 'forward(4)', cls: '' },
+        { label: 'backward(1)', code: 'backward(1)', cls: '' },
+        { label: 'left()', code: 'left()', cls: '' },
+        { label: 'right()', code: 'right()', cls: '' }
+      ],
+      suar: [
+        { label: 'pickUp()', code: 'pickUp()', cls: 'cat-suar' },
+        { label: 'putDown()', code: 'putDown()', cls: 'cat-suar' }
+      ],
+      cat: [
+        { label: 'paintWhite()', code: 'paintWhite()', cls: 'cat-cat' },
+        { label: 'paintBlack()', code: 'paintBlack()', cls: 'cat-cat' },
+        { label: 'stopPainting()', code: 'stopPainting()', cls: 'cat-cat' }
+      ],
+      logika: [
+        { label: 'repeat(4) { }', code: 'repeat(4) {\n  \n}', cls: 'cat-logika' },
+        { label: 'repeat() { }', code: 'repeat() {\n  \n}', cls: 'cat-logika' },
+        { label: 'while (kondisi) { }', code: 'while (frontIsClear()) {\n  \n}', cls: 'cat-logika' },
+        { label: 'if ... else { }', code: 'if (frontIsClear()) {\n  \n} else {\n  \n}', cls: 'cat-logika' },
+        { label: '! (NOT)', code: '!', cls: 'cat-logika' },
+        { label: 'frontIsClear()', code: 'frontIsClear()', cls: 'cat-sensor' },
+        { label: 'leftIsClear()', code: 'leftIsClear()', cls: 'cat-sensor' },
+        { label: 'rightIsClear()', code: 'rightIsClear()', cls: 'cat-sensor' },
+        { label: 'frontIsObstacle()', code: 'frontIsObstacle()', cls: 'cat-sensor' },
+        { label: 'leftIsObstacle()', code: 'leftIsObstacle()', cls: 'cat-sensor' },
+        { label: 'rightIsObstacle()', code: 'rightIsObstacle()', cls: 'cat-sensor' },
+        { label: 'frontIsBeacon()', code: 'frontIsBeacon()', cls: 'cat-sensor' },
+        { label: 'leftIsBeacon()', code: 'leftIsBeacon()', cls: 'cat-sensor' },
+        { label: 'rightIsBeacon()', code: 'rightIsBeacon()', cls: 'cat-sensor' },
+        { label: 'frontIsWhite()', code: 'frontIsWhite()', cls: 'cat-sensor' },
+        { label: 'frontIsBlack()', code: 'frontIsBlack()', cls: 'cat-sensor' }
+      ]
+    };
+
+    const STORAGE_KEY = 'robomind_id_curriculum_v2';
+
+    class RoboMindCurriculumApp {
+      constructor() {
+        this.world = new GridWorld();
+        this.canvas = document.getElementById('arenaCanvas');
+        this.renderer = new ArenaRenderer(this.canvas, this.world);
+
+        this.progress = this.loadProgress();
+        this.activeChapter = 1;
+        this.currentLevelIdx = 0;
+        this.sandboxTool = 'wall';
+
+        this.vm = null;
+        this.isRunning = false;
+        this.isPaused = false;
+        this.speedLevel = 3;
+        this.stepTimer = 0;
+        this.levelWon = false;
+        this.confirmCallback = null;
+
+        this.initUI();
+        this.selectChapter(1);
+        window.addEventListener('resize', () => {
+          this.renderer.resize();
+          this.renderer.centerCamera();
+        });
+        requestAnimationFrame((t) => this.loop(t));
+      }
+
+      loadProgress() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+        } catch {
+          return {};
+        }
+      }
+
+      saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.progress));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      openConfirmModal(title, desc, okLabel, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmDesc').textContent = desc;
+        document.getElementById('btnConfirmOk').textContent = okLabel;
+        this.confirmCallback = onConfirm;
+        document.getElementById('confirmModal').classList.add('open');
+      }
+
+      initUI() {
+        // Simulation controls
+        document.getElementById('btnRun').addEventListener('click', () => this.runProgram());
+        document.getElementById('btnStep').addEventListener('click', () => this.stepProgram());
+        document.getElementById('btnPause').addEventListener('click', () => this.pauseProgram());
+        document.getElementById('btnReset').addEventListener('click', () => this.resetSimulation());
+
+        // Speed slider
+        const speedLabels = ['0.5x', '1.0x', '1.5x', '3.0x', '5.0x'];
+        document.getElementById('speedRange').addEventListener('input', (e) => {
+          this.speedLevel = parseInt(e.target.value, 10);
+          document.getElementById('speedVal').textContent = speedLabels[this.speedLevel - 1];
+        });
+
+        // Sound & Reset Progress
+        document.getElementById('btnToggleSound').addEventListener('click', (e) => {
+          sfx.enabled = !sfx.enabled;
+          e.currentTarget.textContent = sfx.enabled ? '🔊 Suara' : '🔇 Bisu';
+        });
+
+        document.getElementById('btnResetProgress').addEventListener('click', () => {
+          this.openConfirmModal(
+            'Reset Semua Progres?',
+            'Seluruh bintang dan status penyelesaian level akan dikembalikan ke nol.',
+            'Ya, Reset Progres',
+            () => {
+              this.progress = {};
+              this.saveProgress();
+              this.renderTopNavigation();
+              this.log('Semua progres bintang dan status level telah direset.', 'warn');
+            }
+          );
+        });
+
+        // Hint toggle
+        document.getElementById('btnToggleHint').addEventListener('click', () => {
+          const body = document.getElementById('hintBody');
+          const open = body.classList.toggle('open');
+          document.getElementById('hintArrow').textContent = open ? '▲' : '▼';
+        });
+
+        // Palette category tabs
+        document.querySelectorAll('.pal-cat-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.pal-cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            this.renderPalette(btn.getAttribute('data-cat'));
+          });
+        });
+        this.renderPalette('navigasi');
+
+        // Editor events
+        const codeInput = document.getElementById('codeInput');
+        codeInput.addEventListener('input', () => {
+          this.syncEditor();
+          this.updateLineBudget();
+        });
+        codeInput.addEventListener('scroll', () => {
+          const hl = document.getElementById('highlightLayer');
+          const gut = document.getElementById('lineGutter');
+          hl.scrollTop = codeInput.scrollTop;
+          hl.scrollLeft = codeInput.scrollLeft;
+          gut.scrollTop = codeInput.scrollTop;
+        });
+        codeInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Tab') {
+            e.preventDefault();
+            this.insertText('  ');
+          } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            this.runProgram();
+          }
+        });
+
+        // Contoh Solusi Button (with custom confirmation modal)
+        document.getElementById('btnShowSolution').addEventListener('click', () => {
+          if (this.activeChapter === 'sandbox') return;
+          const lvl = LEVELS[this.currentLevelIdx];
+          this.openConfirmModal(
+            `Tampilkan Contoh Solusi ${lvl.id}?`,
+            'Cobalah merancang algoritmamu sendiri terlebih dahulu! Menampilkan contoh solusi akan mengganti kode di editor saat ini.',
+            'Ya, Tampilkan Solusi',
+            () => {
+              this.stopVM();
+              this.world.restoreSnapshot();
+              this.updateTelemetry();
+              this.evaluateChecklist();
+              codeInput.value = lvl.solutionCode;
+              this.syncEditor();
+              this.updateLineBudget();
+              this.log(`Contoh solusi untuk ${lvl.title} dimuat ke editor.`, 'info');
+            }
+          );
+        });
+
+        document.getElementById('btnResetCode').addEventListener('click', () => {
+          this.stopVM();
+          if (this.activeChapter === 'sandbox') {
+            codeInput.value = '# Mode Sandbox Bebas\nrepeat(4) {\n  forward(2)\n  right()\n}\n';
+          } else {
+            codeInput.value = LEVELS[this.currentLevelIdx].starterCode;
+          }
+          this.syncEditor();
+          this.updateLineBudget();
+        });
+
+        document.getElementById('btnClearCode').addEventListener('click', () => {
+          this.stopVM();
+          codeInput.value = '';
+          this.syncEditor();
+          this.updateLineBudget();
+        });
+
+        // Dynamic Randomize Button (Level 4-3)
+        document.getElementById('btnRandomizeMap').addEventListener('click', () => {
+          this.stopVM();
+          const lvl = LEVELS[this.currentLevelIdx];
+          if (lvl && lvl.generateDynamic) {
+            lvl.generateDynamic(this.world);
+            this.world.resetRobotOnly();
+            this.world.saveSnapshot();
+            this.updateTelemetry();
+            this.evaluateChecklist();
+            this.log('Posisi suar diacak ulang! Jalankan kodemu untuk menguji sensor.', 'warn');
+          }
+        });
+
+        // Sandbox Tools
+        document.querySelectorAll('.sandbox-tool[data-tool]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.sandbox-tool[data-tool]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            this.sandboxTool = btn.getAttribute('data-tool');
+          });
+        });
+
+        document.getElementById('btnSandboxClear').addEventListener('click', () => {
+          this.stopVM();
+          this.world.walls.clear();
+          this.world.beacons.clear();
+          this.world.dropZones = [];
+          this.world.paintTargets = [];
+          this.world.paint.clear();
+          this.world.finish = null;
+          for (let c = 0; c < this.world.cols; c++) {
+            this.world.walls.add(this.world.key(0, c));
+            this.world.walls.add(this.world.key(this.world.rows - 1, c));
+          }
+          for (let r = 1; r < this.world.rows - 1; r++) {
+            this.world.walls.add(this.world.key(r, 0));
+            this.world.walls.add(this.world.key(r, this.world.cols - 1));
+          }
+          this.world.saveSnapshot();
+          this.log('Peta Sandbox dikosongkan.', 'info');
+        });
+
+        // Camera Controls
+        document.getElementById('btnZoomIn').addEventListener('click', () => {
+          this.renderer.zoom = Math.min(2.0, this.renderer.zoom + 0.15);
+          this.renderer.centerCamera();
+        });
+        document.getElementById('btnZoomOut').addEventListener('click', () => {
+          this.renderer.zoom = Math.max(0.45, this.renderer.zoom - 0.15);
+          this.renderer.centerCamera();
+        });
+        document.getElementById('btnFitCam').addEventListener('click', () => this.renderer.fitCamera());
+
+        // Canvas Panning & Sandbox Click/Drag
+        let dragging = false;
+        let dragX = 0, dragY = 0;
+
+        this.canvas.addEventListener('mousedown', (e) => {
+          const tile = this.renderer.screenToGrid(e.clientX, e.clientY);
+          dragging = true;
+          if (this.activeChapter === 'sandbox' && tile && !this.isRunning) {
+            this.applySandboxEdit(tile.row, tile.col, true);
+          } else {
+            dragX = e.clientX - this.renderer.panX;
+            dragY = e.clientY - this.renderer.panY;
+          }
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          const tile = this.renderer.screenToGrid(e.clientX, e.clientY);
+          this.renderer.hoverTile = tile;
+          document.getElementById('hoverTileText').textContent = tile ? `(${tile.row}, ${tile.col})` : '-';
+          if (!dragging) return;
+          if (this.activeChapter === 'sandbox' && tile && !this.isRunning) {
+            this.applySandboxEdit(tile.row, tile.col, false);
+          } else {
+            this.renderer.panX = e.clientX - dragX;
+            this.renderer.panY = e.clientY - dragY;
+          }
+        });
+
+        window.addEventListener('mouseup', () => { dragging = false; });
+
+        this.canvas.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const d = e.deltaY < 0 ? 0.1 : -0.1;
+          this.renderer.zoom = Math.max(0.45, Math.min(2.0, this.renderer.zoom + d));
+          this.renderer.centerCamera();
+        }, { passive: false });
+
+        // Victory Modal Buttons
+        document.getElementById('btnModalReplay').addEventListener('click', () => {
+          document.getElementById('victoryModal').classList.remove('open');
+          this.resetSimulation();
+        });
+
+        document.getElementById('btnModalNext').addEventListener('click', () => {
+          document.getElementById('victoryModal').classList.remove('open');
+          if (this.currentLevelIdx + 1 < LEVELS.length) {
+            const nextLvl = LEVELS[this.currentLevelIdx + 1];
+            this.selectChapter(nextLvl.chapter, this.currentLevelIdx + 1);
+          } else {
+            this.selectChapter('sandbox');
+          }
+        });
+
+        // Custom Confirmation Modal Buttons
+        document.getElementById('btnConfirmCancel').addEventListener('click', () => {
+          document.getElementById('confirmModal').classList.remove('open');
+          this.confirmCallback = null;
+        });
+
+        document.getElementById('btnConfirmOk').addEventListener('click', () => {
+          document.getElementById('confirmModal').classList.remove('open');
+          if (this.confirmCallback) {
+            const fn = this.confirmCallback;
+            this.confirmCallback = null;
+            fn();
+          }
+        });
+      }
+
+      renderTopNavigation() {
+        const tabsEl = document.getElementById('chapterTabs');
+        let totalStars = 0;
+        Object.values(this.progress).forEach(p => { totalStars += (p.stars || 0); });
+        document.getElementById('totalStarsLabel').textContent = `${totalStars} / ${LEVELS.length * 3}`;
+
+        const chapterButtons = CHAPTERS.map(ch => {
+          const chLevels = LEVELS.filter(l => l.chapter === ch.id);
+          const doneCount = chLevels.filter(l => this.progress[l.id]?.completed).length;
+          const isActive = this.activeChapter === ch.id;
+          return `
+            <button type="button" class="chapter-tab ${isActive ? 'active' : ''}" data-chap="${ch.id}">
+              <span>${ch.shortTitle}</span>
+              <span class="chap-progress-pill">${doneCount}/${chLevels.length}</span>
+            </button>
+          `;
+        }).join('');
+
+        const sandboxBtn = `
+          <button type="button" class="chapter-tab sandbox-tab ${this.activeChapter === 'sandbox' ? 'active' : ''}" data-chap="sandbox">
+            <span>🛠️ Editor Peta (Sandbox)</span>
+          </button>
+        `;
+
+        tabsEl.innerHTML = chapterButtons + sandboxBtn;
+        tabsEl.querySelectorAll('.chapter-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.getAttribute('data-chap');
+            this.selectChapter(val === 'sandbox' ? 'sandbox' : parseInt(val, 10));
+          });
+        });
+
+        // Render Level Pills
+        const pillsEl = document.getElementById('levelPills');
+        const subEl = document.getElementById('chapterSubtitle');
+
+        if (this.activeChapter === 'sandbox') {
+          pillsEl.innerHTML = `<span style="font-size: 12px; font-weight: 700; color: #c084fc;">Mode Sandbox Bebas (9 × 13) — Klik atau seret di kanvas untuk menyusun arena buatanmu sendiri.</span>`;
+          subEl.textContent = '';
+          return;
+        }
+
+        const chapObj = CHAPTERS.find(c => c.id === this.activeChapter);
+        subEl.textContent = chapObj.subtitle;
+
+        const chLevels = LEVELS.map((lvl, idx) => ({ lvl, idx })).filter(x => x.lvl.chapter === this.activeChapter);
+        pillsEl.innerHTML = chLevels.map(({ lvl, idx }) => {
+          const prog = this.progress[lvl.id];
+          const stars = prog?.stars || 0;
+          const starHtml = [1, 2, 3].map(n => `<span class="${n <= stars ? '' : 'empty'}">★</span>`).join('');
+          const activeCls = idx === this.currentLevelIdx ? 'active' : '';
+          const compCls = prog?.completed ? 'completed' : '';
+          return `
+            <button type="button" class="level-pill ${activeCls} ${compCls}" data-lvl-idx="${idx}">
+              <span>Level ${lvl.id}</span>
+              <span class="stars-mini">${starHtml}</span>
+            </button>
+          `;
+        }).join('');
+
+        pillsEl.querySelectorAll('.level-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.selectLevel(parseInt(btn.getAttribute('data-lvl-idx'), 10));
+          });
+        });
+      }
+
+      selectChapter(chapId, specificLevelIdx = null) {
+        this.activeChapter = chapId;
+        if (chapId === 'sandbox') {
+          this.loadSandboxMode();
+        } else {
+          const targetIdx = specificLevelIdx !== null
+            ? specificLevelIdx
+            : LEVELS.findIndex(l => l.chapter === chapId);
+          this.selectLevel(targetIdx);
+        }
+        this.renderTopNavigation();
+      }
+
+      selectLevel(idx) {
+        this.stopVM();
+        this.currentLevelIdx = idx;
+        const lvl = LEVELS[idx];
+        this.activeChapter = lvl.chapter;
+
+        this.world.loadLevel(lvl);
+        this.renderer.showGripperHighlight = true;
+
+        const prog = this.progress[lvl.id];
+        document.getElementById('eyebrowChapter').textContent = `CHAPTER ${lvl.chapter} • LEVEL ${lvl.id}`;
+        const statusEl = document.getElementById('levelStatusBadge');
+        if (prog?.completed) {
+          statusEl.textContent = `✔ Selesai (${'★'.repeat(prog.stars)})`;
+          statusEl.style.color = '#34d399';
+        } else {
+          statusEl.textContent = 'Belum Selesai';
+          statusEl.style.color = '#64748b';
+        }
+
+        document.getElementById('missionTitle').textContent = lvl.title;
+        document.getElementById('missionDesc').innerHTML = lvl.story;
+        document.getElementById('hintBody').innerHTML = lvl.hint;
+        document.getElementById('hintBody').classList.remove('open');
+        document.getElementById('hintArrow').textContent = '▼';
+
+        document.getElementById('checklistCard').classList.remove('hidden');
+        document.getElementById('hintContainer').classList.remove('hidden');
+        document.getElementById('btnShowSolution').classList.remove('hidden');
+        document.getElementById('dynamicBanner').classList.toggle('hidden', !lvl.isDynamic);
+        document.getElementById('sandboxToolbar').classList.add('hidden');
+
+        document.getElementById('scriptFileName').textContent = `level_${lvl.id.replace('-', '_')}.robo`;
+        document.getElementById('codeInput').value = lvl.starterCode;
+        this.syncEditor();
+        this.updateLineBudget();
+        this.evaluateChecklist();
+        this.updateTelemetry();
+
+        this.clearConsole();
+        this.log(`Dimuat: ${lvl.title}`, 'info');
+        if (lvl.maxLines) {
+          this.log(`Batas efisiensi: Maksimal ${lvl.maxLines} baris kode efektif.`, 'warn');
+        }
+
+        this.renderTopNavigation();
+        this.renderer.fitCamera();
+      }
+
+      loadSandboxMode() {
+        this.stopVM();
+        this.world.rows = 9;
+        this.world.cols = 13;
+        this.world.walls.clear();
+        this.world.beacons.clear();
+        this.world.dropZones = [];
+        this.world.paintTargets = [];
+        this.world.paint.clear();
+        this.world.checkpoints = [];
+        this.world.visitedCheckpoints.clear();
+        this.world.multiCarryAllowed = false;
+        this.world.startPos = { row: 4, col: 2, dir: 1 };
+        this.world.finish = { row: 4, col: 10 };
+
+        for (let c = 0; c < this.world.cols; c++) {
+          this.world.walls.add(this.world.key(0, c));
+          this.world.walls.add(this.world.key(this.world.rows - 1, c));
+        }
+        for (let r = 1; r < this.world.rows - 1; r++) {
+          this.world.walls.add(this.world.key(r, 0));
+          this.world.walls.add(this.world.key(r, this.world.cols - 1));
+        }
+        this.world.resetRobotOnly();
+        this.world.saveSnapshot();
+
+        this.renderer.showGripperHighlight = true;
+
+        document.getElementById('eyebrowChapter').textContent = 'MODE SANDBOX • EDITOR PETA BEBAS';
+        document.getElementById('levelStatusBadge').textContent = 'Bebas Berkreasi';
+        document.getElementById('levelStatusBadge').style.color = '#c084fc';
+        document.getElementById('missionTitle').textContent = 'Arena Eksperimen Bebas';
+        document.getElementById('missionDesc').innerHTML = 'Pilih <strong>Alat Peta</strong> di bagian atas kanvas untuk memasang tembok (#), suar (@), zona drop (D), target cat (W/K), bendera (B), atau memindahkan posisi awal robot (A).';
+        document.getElementById('checklistCard').classList.add('hidden');
+        document.getElementById('hintContainer').classList.add('hidden');
+        document.getElementById('btnShowSolution').classList.add('hidden');
+        document.getElementById('dynamicBanner').classList.add('hidden');
+        document.getElementById('sandboxToolbar').classList.remove('hidden');
+
+        document.getElementById('scriptFileName').textContent = 'sandbox_bebas.robo';
+        document.getElementById('codeInput').value = `# Eksperimen bebas di arena buatanmu!\npaintWhite()\nrepeat(4) {\n  forward(3)\n  right()\n}\nstopPainting()\n`;
+        this.syncEditor();
+        this.updateLineBudget();
+        this.updateTelemetry();
+        this.clearConsole();
+        this.log('Mode Editor Peta Bebas aktif. Rancang arenamu dan jalankan kode!', 'info');
+        this.renderer.fitCamera();
+      }
+
+      applySandboxEdit(row, col, isClick) {
+        const k = this.world.key(row, col);
+        const r = this.world.robot;
+
+        switch (this.sandboxTool) {
+          case 'wall':
+            if (r.row === row && r.col === col) return;
+            this.world.beacons.delete(k);
+            this.world.walls.add(k);
+            break;
+          case 'beacon':
+            if (r.row === row && r.col === col) return;
+            this.world.walls.delete(k);
+            this.world.beacons.add(k);
+            break;
+          case 'drop':
+            this.world.walls.delete(k);
+            if (!this.world.dropZones.some(d => d.row === row && d.col === col)) {
+              this.world.dropZones.push({ row, col });
+            }
+            break;
+          case 'paintWhite':
+          case 'paintBlack': {
+            this.world.walls.delete(k);
+            const color = this.sandboxTool === 'paintWhite' ? 'white' : 'black';
+            this.world.paintTargets = this.world.paintTargets.filter(p => !(p.row === row && p.col === col));
+            this.world.paintTargets.push({ row, col, color });
+            break;
+          }
+          case 'finish':
+            if (!isClick) return;
+            this.world.walls.delete(k);
+            this.world.finish = { row, col };
+            break;
+          case 'robot':
+            if (!isClick) return;
+            this.world.walls.delete(k);
+            this.world.beacons.delete(k);
+            if (this.world.startPos.row === row && this.world.startPos.col === col) {
+              this.world.startPos.dir = (this.world.startPos.dir + 1) % 4;
+            } else {
+              this.world.startPos.row = row;
+              this.world.startPos.col = col;
+            }
+            this.world.resetRobotOnly();
+            this.updateTelemetry();
+            break;
+          case 'erase':
+            this.world.walls.delete(k);
+            this.world.beacons.delete(k);
+            this.world.paint.delete(k);
+            this.world.dropZones = this.world.dropZones.filter(d => !(d.row === row && d.col === col));
+            this.world.paintTargets = this.world.paintTargets.filter(p => !(p.row === row && p.col === col));
+            if (this.world.finish && this.world.finish.row === row && this.world.finish.col === col) {
+              this.world.finish = null;
+            }
+            break;
+        }
+        this.world.saveSnapshot();
+      }
+
+      renderPalette(cat) {
+        const items = PALETTE_ITEMS[cat] || [];
+        const grid = document.getElementById('paletteGrid');
+        grid.innerHTML = items.map(it => `
+          <button type="button" class="cmd-chip ${it.cls}" data-ins="${encodeURIComponent(it.code)}">${it.label}</button>
+        `).join('');
+        grid.querySelectorAll('.cmd-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.insertText(decodeURIComponent(btn.getAttribute('data-ins')));
+          });
+        });
+      }
+
+      insertText(txt) {
+        const ta = document.getElementById('codeInput');
+        const start = ta.selectionStart;
+        const end = ta.selectionEnd;
+        ta.value = ta.value.slice(0, start) + txt + ta.value.slice(end);
+        ta.focus();
+        ta.setSelectionRange(start + txt.length, start + txt.length);
+        this.syncEditor();
+        this.updateLineBudget();
+      }
+
+      syncEditor() {
+        const ta = document.getElementById('codeInput');
+        const code = ta.value;
+        const lines = code.split('\n');
+        document.getElementById('lineGutter').innerHTML = lines.map((_, i) => `<div>${i + 1}</div>`).join('');
+
+        const escaped = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const highlighted = escaped.replace(
+          /(#.*$|\/\/.*$)|\b(repeat|while|if|else|procedure)\b|\b(forward|backward|left|right|pickUp|putDown|paintWhite|paintBlack|stopPainting|end)\b|\b(frontIsClear|leftIsClear|rightIsClear|frontIsObstacle|leftIsObstacle|rightIsObstacle|frontIsBeacon|leftIsBeacon|rightIsBeacon|frontIsWhite|frontIsBlack)\b|\b(\d+)\b/gm,
+          (m, com, kw, act, sen, num) => {
+            if (com) return `<span class="tok-com">${com}</span>`;
+            if (kw) return `<span class="tok-kw">${kw}</span>`;
+            if (act) return `<span class="tok-act">${act}</span>`;
+            if (sen) return `<span class="tok-sen">${sen}</span>`;
+            if (num) return `<span class="tok-num">${num}</span>`;
+            return m;
+          }
+        );
+        document.getElementById('highlightLayer').innerHTML = highlighted + (code.endsWith('\n') ? ' ' : '');
+      }
+
+      updateLineBudget() {
+        const count = countEffectiveLines(document.getElementById('codeInput').value);
+        const badgeEl = document.getElementById('lineBudgetBadge');
+        badgeEl.className = 'line-budget-badge';
+
+        if (this.activeChapter === 'sandbox') {
+          badgeEl.textContent = `${count} baris`;
+          return count;
+        }
+
+        const lvl = LEVELS[this.currentLevelIdx];
+        if (lvl.maxLines) {
+          badgeEl.textContent = `${count} / ${lvl.maxLines} maks baris`;
+          if (count > lvl.maxLines) badgeEl.classList.add('over-max');
+          else if (count > lvl.optimalLines) badgeEl.classList.add('over-optimal');
+        } else {
+          badgeEl.textContent = `${count} baris (target: ${lvl.optimalLines})`;
+          if (count > lvl.optimalLines) badgeEl.classList.add('over-optimal');
+        }
+        return count;
+      }
+
+      highlightExecLine(line) {
+        const bar = document.getElementById('activeLineBar');
+        const ta = document.getElementById('codeInput');
+        if (!line || line < 1) {
+          bar.style.display = 'none';
+          return;
+        }
+        const top = 12 + (line - 1) * 22 - ta.scrollTop;
+        bar.style.top = `${top}px`;
+        bar.style.display = 'block';
+      }
+
+      evaluateChecklist() {
+        if (this.activeChapter === 'sandbox') return true;
+        const lvl = LEVELS[this.currentLevelIdx];
+        const lineCount = countEffectiveLines(document.getElementById('codeInput').value);
+        const listEl = document.getElementById('winChecklist');
+        let allOk = true;
+
+        listEl.innerHTML = lvl.objectives.map(obj => {
+          const ok = obj.check(this.world, this.vm, lineCount);
+          if (!ok) allOk = false;
+          return `
+            <li class="checklist-item ${ok ? 'done' : ''}">
+              <span class="check-circle">${ok ? '✓' : ''}</span>
+              <span>${obj.label}</span>
+            </li>
+          `;
+        }).join('');
+
+        return allOk;
+      }
+
+      compileScript() {
+        try {
+          const src = document.getElementById('codeInput').value;
+          const lineCount = this.updateLineBudget();
+          if (this.activeChapter !== 'sandbox') {
+            const lvl = LEVELS[this.currentLevelIdx];
+            if (lvl.maxLines && lineCount > lvl.maxLines) {
+              throw new RoboError(`Kode menggunakan ${lineCount} baris (melebihi batas maksimal ${lvl.maxLines} baris pada level ini).`, 1);
+            }
+          }
+          const tokens = new Tokenizer(src).tokenize();
+          const ast = new Parser(tokens).parse();
+          this.vm = new RoboVM(ast, this.world);
+          this.levelWon = false;
+          return true;
+        } catch (err) {
+          this.log(err.message, 'error');
+          if (err.line) this.highlightExecLine(err.line);
+          sfx.error();
+          return false;
+        }
+      }
+
+      runProgram() {
+        document.getElementById('victoryModal').classList.remove('open');
+        if (!this.vm || this.vm.finished) {
+          this.world.restoreSnapshot();
+          this.updateTelemetry();
+          this.evaluateChecklist();
+          if (!this.compileScript()) return;
+          this.log('Menjalankan program...', 'info');
+        }
+        this.isRunning = true;
+        this.isPaused = false;
+        this.stepTimer = 0;
+        this.updateSimButtons();
+      }
+
+      stepProgram() {
+        document.getElementById('victoryModal').classList.remove('open');
+        if (this.isRunning) this.pauseProgram();
+        if (!this.vm || this.vm.finished) {
+          this.world.restoreSnapshot();
+          this.updateTelemetry();
+          this.evaluateChecklist();
+          if (!this.compileScript()) return;
+          this.log('Mode Langkah (Step) dimulai.', 'info');
+        }
+        this.executeOneStep();
+        this.updateSimButtons();
+      }
+
+      pauseProgram() {
+        this.isRunning = false;
+        this.isPaused = true;
+        this.log('Simulasi dijeda.', 'warn');
+        this.updateSimButtons();
+      }
+
+      resetSimulation() {
+        this.stopVM();
+        this.world.restoreSnapshot();
+        this.updateTelemetry();
+        this.evaluateChecklist();
+        this.log('Arena dikembalikan ke posisi awal.', 'muted');
+      }
+
+      stopVM() {
+        this.isRunning = false;
+        this.isPaused = false;
+        this.vm = null;
+        this.highlightExecLine(null);
+        this.updateSimButtons();
+      }
+
+      updateSimButtons() {
+        document.getElementById('btnRun').disabled = this.isRunning;
+        document.getElementById('btnPause').disabled = !this.isRunning;
+      }
+
+      executeOneStep() {
+        if (!this.vm) return;
+        try {
+          const res = this.vm.step();
+          if (res.done) {
+            this.isRunning = false;
+            this.isPaused = false;
+            this.highlightExecLine(null);
+            this.updateSimButtons();
+            this.log(`Eksekusi selesai (${this.world.robot.steps} langkah).`, 'info');
+            this.checkVictory(true);
+            return;
+          }
+
+          if (res.info?.line) this.highlightExecLine(res.info.line);
+          this.updateTelemetry();
+          this.checkVictory(false);
+        } catch (err) {
+          this.isRunning = false;
+          this.isPaused = false;
+          if (err.line) this.highlightExecLine(err.line);
+          this.log(err.message, 'error');
+          this.updateSimButtons();
+        }
+      }
+
+      checkVictory(programEnded) {
+        const allOk = this.evaluateChecklist();
+        if (this.activeChapter === 'sandbox') {
+          if (programEnded && this.world.finish && this.world.robot.row === this.world.finish.row && this.world.robot.col === this.world.finish.col) {
+            sfx.win();
+            this.log('Robot berhasil mencapai Bendera B di arena Sandbox!', 'success');
+          }
+          return;
+        }
+
+        if (!allOk || this.levelWon) return;
+
+        const lvl = LEVELS[this.currentLevelIdx];
+        const usesInfiniteLoop = /\brepeat\s*\(\s*\)|\bwhile\s*\(/.test(document.getElementById('codeInput').value);
+
+        // Untuk Chapter 3 (Melukis), tunggu hingga kuas dimatikan atau program selesai
+        if (!programEnded && !usesInfiniteLoop && lvl.chapter === 3) {
+          if (this.world.robot.brush !== null) return;
+        }
+
+        this.levelWon = true;
+        this.isRunning = false;
+        this.isPaused = false;
+        this.highlightExecLine(null);
+        this.updateSimButtons();
+        sfx.win();
+
+        const lineCount = countEffectiveLines(document.getElementById('codeInput').value);
+        let stars = 1;
+        if (lineCount <= lvl.optimalLines) stars = 3;
+        else if (lineCount <= lvl.optimalLines + 2) stars = 2;
+
+        const prevStars = this.progress[lvl.id]?.stars || 0;
+        this.progress[lvl.id] = {
+          completed: true,
+          stars: Math.max(prevStars, stars)
+        };
+        this.saveProgress();
+        this.renderTopNavigation();
+
+        const statusEl = document.getElementById('levelStatusBadge');
+        statusEl.textContent = `✔ Selesai (${'★'.repeat(this.progress[lvl.id].stars)})`;
+        statusEl.style.color = '#34d399';
+
+        this.log(`SELAMAT! ${lvl.title} berhasil diselesaikan (${stars} Bintang)!`, 'success');
+
+        document.getElementById('modalStars').innerHTML =
+          [1, 2, 3].map(n => `<span class="${n <= stars ? '' : 'dim'}">★</span>`).join('');
+        document.getElementById('modalLevelTitle').textContent = `${lvl.title} Selesai!`;
+        document.getElementById('modalLineCount').textContent = `${lineCount} baris (Target: ${lvl.optimalLines})`;
+        document.getElementById('modalStepCount').textContent = `${this.world.robot.steps} langkah`;
+        document.getElementById('modalConceptRecap').innerHTML = `<strong>Konsep Dipelajari:</strong> ${lvl.conceptRecap}`;
+
+        const nextBtn = document.getElementById('btnModalNext');
+        nextBtn.textContent = (this.currentLevelIdx + 1 < LEVELS.length)
+          ? `Level Berikutnya (${LEVELS[this.currentLevelIdx + 1].id}) →`
+          : 'Buka Editor Peta Sandbox →';
+
+        document.getElementById('victoryModal').classList.add('open');
+      }
+
+      updateTelemetry() {
+        const r = this.world.robot;
+        document.getElementById('telPos').textContent = `(${r.row},${r.col})`;
+        document.getElementById('telDir').textContent = DIRS[r.dir].name;
+        document.getElementById('telSteps').textContent = r.steps;
+        document.getElementById('telBrush').textContent =
+          r.brush === 'white' ? 'Putih' : r.brush === 'black' ? 'Hitam' : 'Mati';
+        document.getElementById('telBeacon').textContent = `${r.beaconCount} Suar`;
+      }
+
+      clearConsole() {
+        document.getElementById('consoleLogs').innerHTML = '';
+      }
+
+      log(msg, type = 'info') {
+        const box = document.getElementById('consoleLogs');
+        const div = document.createElement('div');
+        const t = new Date().toLocaleTimeString('id-ID', { hour12: false });
+        div.className = 'log-entry';
+        div.innerHTML = `<span class="log-time">[${t}]</span><span class="log-${type}">${msg}</span>`;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      loop(ts) {
+        if (!this.lastTs) this.lastTs = ts;
+        const dt = Math.min(0.05, (ts - this.lastTs) / 1000);
+        this.lastTs = ts;
+
+        if (this.isRunning && this.vm) {
+          const intervals = [0.55, 0.32, 0.18, 0.08, 0.03];
+          const interval = intervals[this.speedLevel - 1] || 0.18;
+          this.stepTimer += dt;
+          if (this.stepTimer >= interval) {
+            this.stepTimer = 0;
+            this.executeOneStep();
+          }
+        }
+
+        this.renderer.update(dt);
+        this.renderer.draw();
+        requestAnimationFrame((t) => this.loop(t));
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      window.app = new RoboMindCurriculumApp();
+    });
+  </script>
+</body>
+</html>
